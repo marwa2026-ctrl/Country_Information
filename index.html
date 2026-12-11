@@ -1,0 +1,3128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>World Explorer — Discover the World, One Country at a Time</title>
+<meta name="description" content="World Explorer is a modern country discovery platform. Explore 195+ countries, regions, destinations, photo galleries, maps and more." />
+<meta name="theme-color" content="#8a2387" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<!-- Leaflet (maps) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238a2387'/%3E%3Cstop offset='.55' stop-color='%23e94057'/%3E%3Cstop offset='1' stop-color='%23f27121'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='50' r='28' fill='none' stroke='white' stroke-width='5'/%3E%3Cellipse cx='50' cy='50' rx='12' ry='28' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E" />
+<style>
+    /* ============================================================
+   WORLD EXPLORER — COMPLETE DESIGN SYSTEM
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+:root{
+  --purple:#8a2387;
+  --pink:#e94057;
+  --orange:#f27121;
+  --grad:linear-gradient(135deg,#8a2387,#e94057,#f27121);
+  --grad-soft:linear-gradient(135deg,rgba(138,35,135,.20),rgba(233,64,87,.16),rgba(242,113,33,.20));
+
+  --radius:20px;
+  --radius-sm:12px;
+  --radius-lg:28px;
+  --maxw:1200px;
+  --nav-h:76px;
+
+  --font:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --shadow-lg:0 28px 70px rgba(0,0,0,.42);
+  --shadow-md:0 14px 34px rgba(0,0,0,.28);
+  --shadow-sm:0 6px 18px rgba(0,0,0,.20);
+}
+
+[data-theme="dark"]{
+  --bg:#0a0610;
+  --bg-2:#120b1a;
+  --surface:rgba(255,255,255,.055);
+  --surface-2:rgba(255,255,255,.095);
+  --surface-solid:#170e22;
+  --border:rgba(255,255,255,.12);
+  --border-strong:rgba(255,255,255,.22);
+  --text:#f5f0f9;
+  --muted:#b4a7c4;
+  --glass:rgba(16,9,24,.62);
+  --glow:rgba(233,64,87,.40);
+  --input:rgba(255,255,255,.06);
+  --overlay:linear-gradient(180deg,rgba(10,6,16,.35),rgba(10,6,16,.80) 60%,#0a0610);
+}
+
+[data-theme="light"]{
+  --bg:#faf8fc;
+  --bg-2:#f1e9f7;
+  --surface:rgba(255,255,255,.90);
+  --surface-2:#ffffff;
+  --surface-solid:#ffffff;
+  --border:rgba(30,15,45,.10);
+  --border-strong:rgba(30,15,45,.18);
+  --text:#1b1224;
+  --muted:#6d5c7d;
+  --glass:rgba(255,255,255,.78);
+  --glow:rgba(138,35,135,.25);
+  --input:rgba(30,15,45,.045);
+  --overlay:linear-gradient(180deg,rgba(250,248,252,.25),rgba(250,248,252,.80) 55%,#faf8fc);
+}
+
+html{ scroll-behavior:smooth; }
+body{
+  margin:0;
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  transition:background .4s var(--ease), color .4s var(--ease);
+}
+body::before{
+  content:"";
+  position:fixed; inset:-20vmax;
+  background:
+    radial-gradient(38vmax 38vmax at 12% 8%, rgba(138,35,135,.22), transparent 62%),
+    radial-gradient(34vmax 34vmax at 88% 18%, rgba(233,64,87,.16), transparent 62%),
+    radial-gradient(40vmax 40vmax at 50% 100%, rgba(242,113,33,.14), transparent 65%);
+  pointer-events:none; z-index:-1;
+  animation:drift 26s ease-in-out infinite alternate;
+}
+@keyframes drift{ from{ transform:translate3d(-2%,-1%,0) scale(1);} to{ transform:translate3d(2%,2%,0) scale(1.08);} }
+
+img{ max-width:100%; display:block; }
+a{ color:inherit; text-decoration:none; }
+button{ font-family:inherit; }
+h1,h2,h3,h4{ line-height:1.15; margin:0 0 .5em; font-weight:700; letter-spacing:-.02em; }
+h1{ font-size:clamp(2.1rem,5.4vw,4.1rem); font-weight:800; }
+h2{ font-size:clamp(1.55rem,3.2vw,2.5rem); }
+h3{ font-size:1.15rem; }
+p{ margin:0 0 1rem; }
+.muted{ color:var(--muted); }
+.small{ font-size:.85rem; }
+.center{ text-align:center; }
+.container{ width:min(var(--maxw),92vw); margin-inline:auto; }
+.container-wide{ width:min(1400px,94vw); margin-inline:auto; }
+.section{ padding:clamp(3rem,7vw,5.5rem) 0; }
+.section-head{ max-width:720px; margin-bottom:2.4rem; }
+.section-head.center{ margin-inline:auto; }
+
+::selection{ background:var(--pink); color:#fff; }
+:focus-visible{ outline:3px solid var(--orange); outline-offset:3px; border-radius:8px; }
+
+/* scrollbar */
+::-webkit-scrollbar{ width:11px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:linear-gradient(180deg,#8a2387,#e94057); border-radius:20px; border:3px solid var(--bg); }
+
+/* ============================================================
+   PRELOADER
+   ============================================================ */
+.preloader{
+  position:fixed; inset:0; z-index:9999;
+  display:grid; place-content:center; justify-items:center; gap:1.2rem;
+  background:var(--bg);
+  transition:opacity .6s var(--ease), visibility .6s;
+}
+.preloader.hide{ opacity:0; visibility:hidden; }
+.preloader-globe{
+  width:96px; height:96px; border-radius:50%;
+  display:grid; place-items:center;
+  background:var(--grad); color:#fff;
+  box-shadow:0 0 60px var(--glow);
+  animation:pulse 1.8s ease-in-out infinite;
+}
+.preloader-globe svg{ width:46px; height:46px; }
+@keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.1); box-shadow:0 0 90px var(--glow);} }
+.preloader p{ margin:0; color:var(--muted); letter-spacing:.04em; }
+.preloader-bar{ width:210px; height:4px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
+.preloader-bar span{ display:block; height:100%; width:40%; border-radius:99px; background:var(--grad); animation:load 1.2s ease-in-out infinite; }
+@keyframes load{ 0%{ transform:translateX(-110%);} 100%{ transform:translateX(310%);} }
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar{
+  position:fixed; top:0; left:0; right:0; z-index:900;
+  height:var(--nav-h);
+  display:flex; align-items:center;
+  background:transparent;
+  border-bottom:1px solid transparent;
+  transition:background .4s var(--ease), border-color .4s, backdrop-filter .4s, box-shadow .4s;
+}
+.navbar.scrolled{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  backdrop-filter:blur(22px) saturate(160%);
+  border-bottom-color:var(--border);
+  box-shadow:0 8px 34px rgba(0,0,0,.22);
+}
+.nav-inner{ display:flex; align-items:center; gap:1.4rem; height:100%; }
+
+.brand{ display:flex; align-items:center; gap:.65rem; font-weight:700; letter-spacing:-.02em; }
+.brand-mark{
+  width:40px; height:40px; border-radius:13px;
+  display:grid; place-items:center;
+  background:var(--grad); color:#fff;
+  box-shadow:0 8px 22px var(--glow);
+  flex:none;
+}
+.brand-mark svg{ width:22px; height:22px; }
+.brand-text{ font-size:1.06rem; }
+.brand-text strong{ background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+.nav-links{ display:flex; align-items:center; gap:.15rem; margin-left:auto; }
+.nav-links a{
+  position:relative;
+  padding:.55rem .85rem; border-radius:99px;
+  font-size:.9rem; font-weight:500; color:var(--muted);
+  transition:color .25s, background .25s;
+}
+.nav-links a::after{
+  content:""; position:absolute; left:50%; bottom:4px; transform:translateX(-50%) scaleX(0);
+  width:18px; height:2px; border-radius:2px; background:var(--grad);
+  transition:transform .3s var(--ease);
+}
+.nav-links a:hover{ color:var(--text); background:var(--surface); }
+.nav-links a.active{ color:var(--text); font-weight:600; }
+.nav-links a.active::after{ transform:translateX(-50%) scaleX(1); }
+
+.nav-actions{ display:flex; align-items:center; gap:.5rem; }
+
+.icon-btn{
+  position:relative;
+  width:42px; height:42px; border-radius:13px;
+  display:grid; place-items:center;
+  background:var(--surface); color:var(--text);
+  border:1px solid var(--border);
+  cursor:pointer;
+  transition:transform .25s var(--ease), background .25s, border-color .25s;
+}
+.icon-btn:hover{ transform:translateY(-2px); background:var(--surface-2); border-color:var(--border-strong); }
+.icon-btn svg{ width:19px; height:19px; }
+.badge{
+  position:absolute; top:-5px; right:-5px;
+  min-width:19px; height:19px; padding:0 5px;
+  display:grid; place-items:center;
+  font-size:.68rem; font-weight:700; color:#fff;
+  background:var(--grad); border-radius:99px;
+  box-shadow:0 3px 10px var(--glow);
+}
+
+/* profile dropdown */
+.profile{ position:relative; }
+.profile-btn{
+  display:flex; align-items:center; gap:.5rem;
+  padding:.32rem .7rem .32rem .34rem;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:99px; color:var(--text); cursor:pointer;
+  font-size:.86rem; font-weight:600;
+  transition:background .25s, border-color .25s, transform .25s var(--ease);
+}
+.profile-btn:hover{ background:var(--surface-2); border-color:var(--border-strong); }
+.profile-btn .chev{ width:15px; height:15px; opacity:.6; transition:transform .3s var(--ease); }
+.profile.open .profile-btn .chev{ transform:rotate(180deg); }
+.profile-name{ max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.avatar{
+  display:inline-grid; place-items:center; flex:none;
+  border-radius:50%; background:var(--grad); color:#fff;
+  font-weight:700; overflow:hidden; object-fit:cover;
+  box-shadow:0 5px 16px var(--glow);
+}
+.avatar-sm{ width:29px; height:29px; font-size:.78rem; }
+.avatar-md{ width:46px; height:46px; font-size:1rem; }
+.avatar-lg{ width:104px; height:104px; font-size:2.1rem; }
+img.avatar{ background:none; }
+
+.dropdown{
+  position:absolute; top:calc(100% + 12px); right:0;
+  width:236px; padding:.5rem;
+  background:var(--surface-solid);
+  border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:var(--shadow-lg);
+  opacity:0; visibility:hidden; transform:translateY(-8px) scale(.97);
+  transform-origin:top right;
+  transition:opacity .25s, transform .25s var(--ease), visibility .25s;
+  z-index:50;
+}
+.profile.open .dropdown{ opacity:1; visibility:visible; transform:translateY(0) scale(1); }
+.dropdown .dd-head{ padding:.6rem .7rem .7rem; border-bottom:1px solid var(--border); margin-bottom:.35rem; }
+.dropdown .dd-head strong{ display:block; font-size:.92rem; }
+.dropdown .dd-head span{ font-size:.76rem; color:var(--muted); }
+.dropdown a, .dropdown button{
+  display:flex; align-items:center; gap:.65rem; width:100%;
+  padding:.6rem .7rem; border-radius:11px;
+  background:none; border:0; cursor:pointer;
+  color:var(--text); font-size:.875rem; font-weight:500; text-align:left;
+  transition:background .2s, color .2s;
+}
+.dropdown a svg, .dropdown button svg{ width:16px; height:16px; opacity:.75; flex:none; }
+.dropdown a:hover, .dropdown button:hover{ background:var(--surface-2); }
+.dropdown .danger{ color:#ff6b81; }
+.dropdown .danger:hover{ background:rgba(255,107,129,.12); }
+
+.hamburger{
+  display:none; width:42px; height:42px; border-radius:13px;
+  place-items:center; background:var(--surface); color:var(--text);
+  border:1px solid var(--border); cursor:pointer;
+}
+
+/* ============================================================
+   BUTTONS / CHIPS / FORMS
+   ============================================================ */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+  padding:.82rem 1.5rem; border-radius:99px; border:1px solid transparent;
+  font-size:.92rem; font-weight:600; cursor:pointer; white-space:nowrap;
+  transition:transform .28s var(--ease), box-shadow .28s, background .28s, border-color .28s, color .28s;
+}
+.btn svg{ width:17px; height:17px; }
+.btn-primary{ background:var(--grad); color:#fff; box-shadow:0 12px 30px var(--glow); }
+.btn-primary:hover{ transform:translateY(-3px); box-shadow:0 18px 40px var(--glow); }
+.btn-ghost{ background:var(--surface); color:var(--text); border-color:var(--border-strong); }
+.btn-ghost:hover{ transform:translateY(-3px); background:var(--surface-2); }
+.btn-sm{ padding:.6rem 1.1rem; font-size:.83rem; }
+.btn-block{ width:100%; }
+.btn-danger{ background:rgba(255,107,129,.14); color:#ff6b81; border-color:rgba(255,107,129,.35); }
+.btn-danger:hover{ background:rgba(255,107,129,.24); }
+.btn:disabled{ opacity:.55; cursor:not-allowed; transform:none !important; }
+
+.chip{
+  display:inline-flex; align-items:center; gap:.45rem;
+  padding:.42rem .95rem; border-radius:99px;
+  font-size:.8rem; font-weight:600;
+  background:var(--surface); border:1px solid var(--border); color:var(--text);
+  cursor:pointer; transition:all .25s var(--ease);
+}
+.chip:hover{ border-color:var(--border-strong); transform:translateY(-2px); }
+.chip.active{ background:var(--grad); color:#fff; border-color:transparent; box-shadow:0 8px 22px var(--glow); }
+
+.pill{
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.5rem 1.1rem; border-radius:99px;
+  font-size:.78rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+  background:var(--surface); border:1px solid var(--border);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+}
+
+.field{ display:flex; flex-direction:column; gap:.4rem; margin-bottom:1rem; }
+.field label{ font-size:.82rem; font-weight:600; color:var(--muted); }
+.input, .select, textarea.input{
+  width:100%; padding:.82rem 1rem;
+  background:var(--input); color:var(--text);
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  font-size:.92rem; font-family:inherit;
+  transition:border-color .25s, box-shadow .25s, background .25s;
+}
+.input::placeholder{ color:var(--muted); opacity:.75; }
+.input:focus, .select:focus, textarea.input:focus{
+  outline:none; border-color:var(--pink);
+  box-shadow:0 0 0 4px rgba(233,64,87,.16);
+}
+textarea.input{ resize:vertical; min-height:130px; }
+.select{
+  appearance:none; cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4a7c4' stroke-width='2'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat:no-repeat; background-position:right .9rem center; background-size:16px;
+  padding-right:2.4rem;
+}
+.err{ color:#ff6b81; font-size:.78rem; min-height:1em; }
+.form-row{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.pw-wrap{ position:relative; }
+.pw-wrap .toggle-pw{
+  position:absolute; right:.5rem; top:50%; transform:translateY(-50%);
+  background:none; border:0; color:var(--muted); cursor:pointer; padding:.3rem; display:grid; place-items:center;
+}
+.pw-wrap .toggle-pw svg{ width:17px; height:17px; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative; min-height:100svh;
+  display:flex; align-items:center;
+  padding:calc(var(--nav-h) + 3rem) 0 4rem;
+  overflow:hidden; isolation:isolate;
+}
+.hero-bg{ position:absolute; inset:0; z-index:-2; }
+.hero-bg img{ width:100%; height:100%; object-fit:cover; animation:slowZoom 22s ease-in-out infinite alternate; }
+@keyframes slowZoom{ from{ transform:scale(1);} to{ transform:scale(1.12);} }
+.hero-overlay{ position:absolute; inset:0; z-index:-1; background:var(--overlay); }
+.hero-overlay::after{
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(60% 60% at 20% 30%, rgba(138,35,135,.42), transparent 70%),
+             radial-gradient(55% 55% at 82% 70%, rgba(242,113,33,.28), transparent 70%);
+}
+.hero-inner{ display:flex; flex-direction:column; align-items:flex-start; gap:1.1rem; max-width:820px; }
+.hero h1{ margin:0; }
+.hero h1 .grad{ background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.hero .lead{ font-size:clamp(1rem,1.5vw,1.16rem); color:var(--muted); max-width:640px; margin:0; }
+[data-theme="dark"] .hero .lead{ color:#ddd3e8; }
+
+.hero-search{ position:relative; width:min(620px,100%); display:flex; gap:.5rem; margin-top:.4rem; }
+.hero-search .input{
+  padding:1rem 1.2rem; border-radius:99px; font-size:.95rem;
+  background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border-color:var(--border-strong);
+}
+.hero-search .btn{ padding-inline:1.6rem; }
+
+.suggest{
+  position:absolute; top:calc(100% + 10px); left:0; right:0;
+  background:var(--surface-solid); border:1px solid var(--border);
+  border-radius:var(--radius); box-shadow:var(--shadow-lg);
+  overflow:hidden; z-index:40; display:none;
+}
+.suggest.show{ display:block; animation:fadeDown .28s var(--ease); }
+@keyframes fadeDown{ from{ opacity:0; transform:translateY(-8px);} to{ opacity:1; transform:none;} }
+.suggest a{
+  display:flex; align-items:center; gap:.75rem;
+  padding:.7rem 1rem; font-size:.9rem; font-weight:500;
+  transition:background .2s;
+}
+.suggest a:hover{ background:var(--surface-2); }
+.suggest a span.flag{ font-size:1.25rem; }
+.suggest a small{ margin-left:auto; color:var(--muted); font-size:.76rem; }
+
+.hero-actions{ display:flex; flex-wrap:wrap; gap:.75rem; margin-top:.5rem; }
+
+.hero-cards{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.9rem; width:min(720px,100%); margin-top:1.8rem; }
+.glass-card{
+  padding:1rem 1.1rem; border-radius:var(--radius);
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid var(--border-strong);
+  box-shadow:var(--shadow-md);
+  animation:float 6s ease-in-out infinite;
+}
+.glass-card:nth-child(2){ animation-delay:-2s; }
+.glass-card:nth-child(3){ animation-delay:-4s; }
+@keyframes float{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-10px);} }
+.glass-card strong{ display:block; font-size:1.5rem; font-weight:800; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.glass-card span{ font-size:.76rem; color:var(--muted); letter-spacing:.04em; }
+[data-theme="dark"] .glass-card span{ color:#cfc3dc; }
+
+.blob{ position:absolute; border-radius:50%; filter:blur(70px); opacity:.42; z-index:-1; pointer-events:none; }
+.blob.b1{ width:340px; height:340px; background:#8a2387; top:8%; right:6%; animation:blobMove 16s ease-in-out infinite; }
+.blob.b2{ width:260px; height:260px; background:#f27121; bottom:12%; left:4%; animation:blobMove 20s ease-in-out infinite reverse; }
+@keyframes blobMove{ 0%,100%{ transform:translate(0,0) scale(1);} 50%{ transform:translate(40px,-30px) scale(1.18);} }
+
+/* ============================================================
+   GRIDS & CARDS
+   ============================================================ */
+.grid{ display:grid; gap:1.4rem; }
+.grid.countries{ grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+.grid.regions{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
+.grid.destinations{ grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+.grid.stats{ grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+
+.country-card{
+  position:relative; display:flex; flex-direction:column;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden;
+  transition:transform .4s var(--ease), box-shadow .4s, border-color .4s;
+  animation:rise .55s var(--ease) both;
+}
+@keyframes rise{ from{ opacity:0; transform:translateY(24px);} to{ opacity:1; transform:none;} }
+.country-card:hover{ transform:translateY(-8px); box-shadow:var(--shadow-lg); border-color:var(--border-strong); }
+
+.cc-media{ position:relative; aspect-ratio:16/10; overflow:hidden; background:var(--surface-2); }
+.cc-media img{ width:100%; height:100%; object-fit:cover; transition:transform .7s var(--ease), opacity .5s; }
+.country-card:hover .cc-media img{ transform:scale(1.09); }
+.cc-media::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55)); pointer-events:none; }
+.cc-flag{
+  position:absolute; left:.75rem; bottom:.7rem; z-index:2;
+  font-size:1.4rem; line-height:1; padding:.28rem .45rem; border-radius:9px;
+  background:rgba(0,0,0,.42); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.fav-btn{
+  position:absolute; top:.65rem; right:.65rem; z-index:3;
+  width:37px; height:37px; border-radius:50%;
+  display:grid; place-items:center;
+  background:rgba(10,6,16,.48); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.22); color:#fff; cursor:pointer;
+  transition:transform .3s var(--ease), background .3s, color .3s;
+}
+.fav-btn svg{ width:17px; height:17px; }
+.fav-btn:hover{ transform:scale(1.14); }
+.fav-btn.active{ background:var(--grad); border-color:transparent; box-shadow:0 6px 18px var(--glow); }
+.fav-btn.active svg{ fill:#fff; }
+
+.cc-body{ padding:1rem 1.1rem 1.15rem; display:flex; flex-direction:column; gap:.7rem; flex:1; }
+.cc-body h3{ margin:0; font-size:1.06rem; }
+.cc-meta{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:.35rem .6rem; font-size:.79rem; color:var(--muted); }
+.cc-meta li{ display:flex; align-items:center; gap:.35rem; overflow:hidden; }
+.cc-meta li svg{ width:13px; height:13px; flex:none; opacity:.8; }
+.cc-meta li span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cc-body .btn{ margin-top:auto; align-self:flex-start; }
+
+/* region / destination cards */
+.media-card{
+  position:relative; display:block; border-radius:var(--radius-lg);
+  overflow:hidden; min-height:300px; isolation:isolate;
+  border:1px solid var(--border);
+  transition:transform .45s var(--ease), box-shadow .45s;
+}
+.media-card:hover{ transform:translateY(-8px); box-shadow:var(--shadow-lg); }
+.media-card img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; transition:transform .8s var(--ease); }
+.media-card:hover img{ transform:scale(1.1); }
+.media-card::after{ content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,rgba(10,6,16,.05) 25%,rgba(10,6,16,.88)); }
+.mc-body{ position:absolute; inset:auto 0 0 0; padding:1.35rem 1.4rem; color:#fff; }
+.mc-body h3{ margin:0 0 .3rem; font-size:1.28rem; color:#fff; }
+.mc-body p{ margin:0 0 .8rem; font-size:.85rem; color:rgba(255,255,255,.82); }
+.mc-tag{
+  display:inline-flex; align-items:center; gap:.4rem;
+  font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  padding:.3rem .7rem; border-radius:99px; margin-bottom:.7rem;
+  background:rgba(255,255,255,.16); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.24);
+}
+.mc-link{ display:inline-flex; align-items:center; gap:.45rem; font-size:.84rem; font-weight:600; }
+.mc-link svg{ width:15px; height:15px; transition:transform .3s var(--ease); }
+.media-card:hover .mc-link svg{ transform:translateX(4px); }
+
+/* stat cards */
+.stat-card{
+  padding:1.2rem; border-radius:var(--radius);
+  background:var(--surface); border:1px solid var(--border);
+  display:flex; flex-direction:column; gap:.35rem;
+  transition:transform .35s var(--ease), border-color .35s, background .35s;
+}
+.stat-card:hover{ transform:translateY(-5px); border-color:var(--border-strong); background:var(--surface-2); }
+.stat-card .si{
+  width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+  background:var(--grad-soft); color:var(--pink); margin-bottom:.35rem;
+}
+[data-theme="dark"] .stat-card .si{ color:#ff9db0; }
+.stat-card .si svg{ width:19px; height:19px; }
+.stat-card strong{ font-size:1.42rem; font-weight:800; letter-spacing:-.02em; }
+.stat-card span{ font-size:.78rem; color:var(--muted); }
+
+/* panels */
+.panel{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:clamp(1.2rem,3vw,2rem);
+  box-shadow:var(--shadow-sm);
+}
+.panel.glass{
+  background:var(--glass); -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%);
+  border-color:var(--border-strong);
+}
+.panel-head{ display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.2rem; }
+.panel-head h2, .panel-head h3{ margin:0; }
+
+/* toolbars */
+.toolbar{
+  display:grid; grid-template-columns:1.6fr repeat(3,minmax(0,1fr)); gap:.75rem;
+  margin-bottom:1.6rem; padding:1rem;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+}
+.toolbar .field{ margin:0; }
+.search-wrap{ position:relative; }
+.search-wrap svg{ position:absolute; left:.9rem; top:50%; transform:translateY(-50%); width:17px; height:17px; color:var(--muted); }
+.search-wrap .input{ padding-left:2.6rem; }
+
+.results-bar{ display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.1rem; font-size:.86rem; color:var(--muted); }
+
+/* ============================================================
+   COUNTRY DETAIL
+   ============================================================ */
+.detail-hero{
+  position:relative; min-height:64vh; display:flex; align-items:flex-end;
+  padding:calc(var(--nav-h) + 2rem) 0 2.5rem; margin-bottom:2.5rem;
+  overflow:hidden; isolation:isolate;
+}
+.detail-hero img.dh-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.detail-hero::after{ content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,rgba(10,6,16,.30),rgba(10,6,16,.72) 60%,var(--bg)); }
+.dh-inner{ color:#fff; display:flex; gap:1.4rem; align-items:center; flex-wrap:wrap; }
+.dh-flag{ width:96px; border-radius:12px; box-shadow:var(--shadow-md); border:2px solid rgba(255,255,255,.35); }
+.dh-inner h1{ margin:0 0 .3rem; color:#fff; }
+.dh-inner p{ margin:0; color:rgba(255,255,255,.80); }
+.dh-actions{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; }
+
+.kv{ list-style:none; margin:0; padding:0; display:grid; gap:.7rem; }
+.kv li{ display:flex; justify-content:space-between; gap:1rem; padding-bottom:.7rem; border-bottom:1px dashed var(--border); font-size:.88rem; }
+.kv li:last-child{ border-bottom:0; padding-bottom:0; }
+.kv li span:first-child{ color:var(--muted); }
+.kv li span:last-child{ font-weight:600; text-align:right; }
+
+.chips-wrap{ display:flex; flex-wrap:wrap; gap:.4rem; }
+.tag{
+  padding:.28rem .7rem; border-radius:99px; font-size:.76rem; font-weight:600;
+  background:var(--grad-soft); border:1px solid var(--border); color:var(--text);
+}
+
+#countryMap, .map-box{ height:340px; border-radius:var(--radius); overflow:hidden; border:1px solid var(--border); z-index:0; }
+.leaflet-container{ background:var(--bg-2); font-family:var(--font); }
+
+/* ============================================================
+   POSTER GALLERY
+   ============================================================ */
+.poster-gallery {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0d0d0d;
+  padding: clamp(2rem, 5vw, 4rem);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--border);
+  min-height: 600px;
+}
+.poster-text {
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  line-height: 1.8;
+  opacity: 0.7;
+  z-index: 10;
+}
+.poster-left {
+  text-align: left;
+  width: 200px;
+}
+.poster-left .poster-number {
+  font-size: 4rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  color: #fff;
+  opacity: 1;
+}
+.poster-left .poster-title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+  color: #fff;
+  opacity: 1;
+  letter-spacing: -0.02em;
+}
+.poster-right {
+  text-align: right;
+  width: 200px;
+  align-items: flex-end;
+}
+.poster-right .poster-highlight {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  line-height: 2;
+  color: #fff;
+  opacity: 1;
+}
+.poster-right .poster-footer {
+  margin-top: auto;
+  margin-bottom: 2rem;
+}
+.poster-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1200px;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 5;
+}
+.poster-card {
+  width: 320px;
+  aspect-ratio: 16/10;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  position: relative;
+}
+.poster-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.poster-card.top-2 { transform: rotateX(38deg) scale(0.75) translateY(20px); filter: blur(6px) brightness(0.5); opacity: 0.4; }
+.poster-card.top-1 { transform: rotateX(35deg) scale(0.88) translateY(10px); filter: blur(3px) brightness(0.7); opacity: 0.7; }
+.poster-card.center { width: 380px; aspect-ratio: 4/3; z-index: 10; transform: scale(1); border: 1px solid rgba(255,255,255,0.1); }
+.poster-card.bottom-1 { transform: rotateX(-35deg) scale(0.88) translateY(-10px); filter: blur(3px) brightness(0.7); opacity: 0.7; }
+.poster-card.bottom-2 { transform: rotateX(-38deg) scale(0.75) translateY(-20px); filter: blur(6px) brightness(0.5); opacity: 0.4; }
+
+.poster-card:hover {
+  filter: blur(0) brightness(1);
+  opacity: 1;
+  transform: scale(1.05) translateZ(30px) rotateX(0deg);
+  z-index: 20;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+}
+
+/* skeleton */
+.skeleton{ background:linear-gradient(100deg,var(--surface) 30%,var(--surface-2) 50%,var(--surface) 70%); background-size:220% 100%; animation:shimmer 1.4s linear infinite; }
+@keyframes shimmer{ from{ background-position:120% 0;} to{ background-position:-120% 0;} }
+
+/* ============================================================
+   FORMS / AUTH
+   ============================================================ */
+.auth-wrap{ min-height:100svh; display:grid; place-items:center; padding:calc(var(--nav-h) + 2.5rem) 1rem 3rem; }
+.auth-card{ width:min(520px,100%); }
+.auth-card h1{ font-size:clamp(1.6rem,3vw,2.1rem); margin-bottom:.35rem; }
+.auth-alt{ text-align:center; font-size:.86rem; color:var(--muted); margin-top:1.1rem; }
+.auth-alt a{ color:var(--pink); font-weight:600; }
+.auth-alt a:hover{ text-decoration:underline; }
+.divider{ display:flex; align-items:center; gap:.8rem; margin:1.2rem 0; color:var(--muted); font-size:.76rem; }
+.divider::before, .divider::after{ content:""; flex:1; height:1px; background:var(--border); }
+.avatar-pick{ display:flex; align-items:center; gap:1rem; }
+
+/* ============================================================
+   DASHBOARD / ADMIN
+   ============================================================ */
+.dash-head{
+  display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap;
+  padding:1.6rem; border-radius:var(--radius-lg);
+  background:var(--grad); color:#fff; box-shadow:0 20px 50px var(--glow);
+}
+.dash-head .avatar{ border:3px solid rgba(255,255,255,.5); box-shadow:none; }
+.dash-head h1{ margin:0; color:#fff; font-size:clamp(1.4rem,3vw,2rem); }
+.dash-head p{ margin:0; color:rgba(255,255,255,.86); font-size:.88rem; }
+.dash-head .btn-ghost{ background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.4); color:#fff; }
+.dash-head .btn-ghost:hover{ background:rgba(255,255,255,.3); }
+
+table.table{ width:100%; border-collapse:collapse; font-size:.86rem; }
+table.table th, table.table td{ padding:.75rem .8rem; text-align:left; border-bottom:1px solid var(--border); }
+table.table th{ font-size:.74rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; }
+table.table tr:hover td{ background:var(--surface-2); }
+.table-wrap{ overflow-x:auto; border-radius:var(--radius); }
+
+.tabs{ display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:1.4rem; }
+.tab{
+  padding:.55rem 1.1rem; border-radius:99px; font-size:.85rem; font-weight:600;
+  background:var(--surface); border:1px solid var(--border); color:var(--muted); cursor:pointer;
+  transition:all .25s var(--ease);
+}
+.tab:hover{ color:var(--text); }
+.tab.active{ background:var(--grad); color:#fff; border-color:transparent; box-shadow:0 8px 22px var(--glow); }
+
+/* ============================================================
+   CONTACT / 3D GLOBE
+   ============================================================ */
+.contact-section{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:calc(var(--nav-h) + 2.5rem) 0 4rem;
+}
+.contact-globe-bg{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+}
+#globeWrap{
+  width:min(85vh, 90vw, 900px);
+  height:min(85vh, 90vw, 900px);
+}
+.contact-globe-bg canvas{
+  display:block;
+  width:100% !important;
+  height:100% !important;
+}
+.contact-globe-fade{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:radial-gradient(circle at 50% 45%, transparent 22%, var(--bg) 78%);
+}
+.contact-content{
+  position:relative;
+  z-index:1;
+}
+.contact-form-panel{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(32px) saturate(160%);
+  backdrop-filter:blur(32px) saturate(160%);
+  border:1px solid var(--border-strong);
+  box-shadow:var(--shadow-lg);
+}
+.contact-info-col .info-card{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  backdrop-filter:blur(24px) saturate(160%);
+  border:1px solid var(--border-strong);
+}
+
+.contact-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:1.6rem; align-items:start; }
+.info-card{ display:flex; gap:.9rem; align-items:flex-start; padding:1.05rem; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); transition:transform .3s var(--ease), border-color .3s; }
+.info-card:hover{ transform:translateY(-4px); border-color:var(--border-strong); }
+.info-card .si{ width:42px; height:42px; border-radius:13px; display:grid; place-items:center; background:var(--grad-soft); color:var(--pink); flex:none; }
+[data-theme="dark"] .info-card .si{ color:#ff9db0; }
+.info-card strong{ display:block; font-size:.9rem; }
+.info-card span{ font-size:.83rem; color:var(--muted); word-break:break-word; }
+
+details.faq{
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:1rem 1.1rem; background:var(--surface); margin-bottom:.7rem;
+  transition:border-color .25s, background .25s;
+}
+details.faq[open]{ border-color:var(--border-strong); background:var(--surface-2); }
+details.faq summary{ cursor:pointer; font-weight:600; font-size:.92rem; list-style:none; display:flex; justify-content:space-between; gap:1rem; }
+details.faq summary::-webkit-details-marker{ display:none; }
+details.faq summary::after{ content:"+"; font-size:1.2rem; line-height:1; color:var(--pink); transition:transform .3s; }
+details.faq[open] summary::after{ transform:rotate(45deg); }
+details.faq p{ margin:.8rem 0 0; font-size:.86rem; color:var(--muted); }
+
+/* ============================================================
+   HOME MARQUEE
+   ============================================================ */
+.marquee-wrapper {
+  overflow: hidden;
+  width: 100%;
+  position: relative;
+  padding: 1rem 0;
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+.marquee-track {
+  display: flex;
+  gap: 1.5rem;
+  width: max-content;
+  animation: scrollMarquee 40s linear infinite alternate;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+@keyframes scrollMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(-50% - 0.75rem)); }
+}
+.marquee-track .country-card {
+  width: 320px;
+  flex: 0 0 auto;
+}
+
+/* ============================================================
+   MISC / UTILITIES
+   ============================================================ */
+.empty{
+  text-align:center; padding:3.5rem 1.5rem;
+  border:1px dashed var(--border-strong); border-radius:var(--radius-lg);
+  background:var(--surface);
+}
+.empty svg{ width:56px; height:56px; color:var(--muted); opacity:.55; margin-bottom:1rem; }
+.empty h3{ margin-bottom:.35rem; }
+
+.spinner{
+  width:44px; height:44px; border-radius:50%;
+  border:3px solid var(--border); border-top-color:var(--pink);
+  animation:spin .8s linear infinite; margin:0 auto;
+}
+@keyframes spin{ to{ transform:rotate(360deg);} }
+.loading-block{ padding:4rem 1rem; text-align:center; color:var(--muted); }
+
+.skeleton-card{ border-radius:var(--radius); overflow:hidden; border:1px solid var(--border); }
+.skeleton-card .sk-media{ height:170px; }
+.skeleton-card .sk-line{ height:12px; margin:.8rem 1rem; border-radius:6px; }
+.skeleton-card .sk-line.w60{ width:60%; }
+
+.cta-band{
+  position:relative; overflow:hidden; border-radius:var(--radius-lg);
+  padding:clamp(2rem,5vw,3.4rem); text-align:center; color:#fff;
+  background:var(--grad); box-shadow:0 26px 60px var(--glow);
+}
+.cta-band h2{ color:#fff; }
+.cta-band p{ color:rgba(255,255,255,.88); max-width:560px; margin:0 auto 1.5rem; }
+.cta-band .btn-ghost{ background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.45); color:#fff; }
+.cta-band .btn-ghost:hover{ background:rgba(255,255,255,.3); }
+
+.marquee-strip{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.8rem; }
+.mini-region{
+  padding:1rem; border-radius:var(--radius-sm); text-align:center;
+  background:var(--surface); border:1px solid var(--border);
+  transition:all .3s var(--ease); cursor:pointer;
+}
+.mini-region:hover{ transform:translateY(-5px); border-color:var(--pink); }
+.mini-region strong{ display:block; font-size:.95rem; }
+.mini-region span{ font-size:.76rem; color:var(--muted); }
+
+/* reveal on scroll */
+.reveal{ opacity:0; transform:translateY(30px); transition:opacity .7s var(--ease), transform .7s var(--ease); }
+.reveal.in{ opacity:1; transform:none; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.site-footer{
+  margin-top:4rem; padding-top:3.5rem;
+  border-top:1px solid var(--border);
+  background:linear-gradient(180deg,transparent,var(--bg-2));
+}
+.footer-grid{ display:grid; grid-template-columns:1.7fr 1fr 1fr 1.3fr; gap:2rem; padding-bottom:2.5rem; }
+.footer-brand p{ font-size:.86rem; color:var(--muted); max-width:340px; margin-top:.9rem; }
+.footer-col h4{ font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:.9rem; }
+.footer-col a{ display:block; font-size:.87rem; padding:.28rem 0; color:var(--text); opacity:.85; transition:opacity .2s, transform .2s, color .2s; }
+.footer-col a:hover{ opacity:1; color:var(--pink); transform:translateX(3px); }
+
+.social{ display:flex; gap:.5rem; margin-top:1.1rem; }
+.social a{
+  width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
+  background:var(--surface); border:1px solid var(--border); transition:all .3s var(--ease);
+}
+.social a:hover{ background:var(--grad); color:#fff; border-color:transparent; transform:translateY(-3px); }
+.social svg{ width:17px; height:17px; }
+
+.newsletter{
+  display:flex;
+  align-items:center;
+  gap: 0;
+  background:var(--input);
+  border:1px solid var(--border);
+  border-radius:99px;
+  padding:4px;
+  transition: border-color .25s, box-shadow .25s;
+}
+.newsletter:focus-within{
+  border-color: var(--pink);
+  box-shadow: 0 0 0 4px rgba(233,64,87,.16);
+}
+.newsletter .input{
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: .4rem .8rem .4rem 1rem;
+  font-size: .85rem;
+  flex: 1;
+  color: var(--text);
+  min-width: 0;
+}
+.newsletter .input:focus{
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+.newsletter .btn{
+  border-radius: 99px;
+  padding: .55rem .8rem;
+  flex-shrink: 0;
+}
+.footer-note{ font-size:.76rem; color:var(--muted); margin-top:.5rem; min-height:1em; }
+
+.footer-bottom{
+  display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+  padding:1.4rem 0 1.8rem; border-top:1px solid var(--border); font-size:.79rem; color:var(--muted);
+}
+
+/* ============================================================
+   BACK TO TOP / TOASTS / LIGHTBOX
+   ============================================================ */
+.back-top{
+  position:fixed; right:1.3rem; bottom:1.3rem; z-index:800;
+  width:48px; height:48px; border-radius:50%;
+  display:grid; place-items:center;
+  background:var(--grad); color:#fff; border:0; cursor:pointer;
+  box-shadow:0 12px 30px var(--glow);
+  opacity:0; visibility:hidden; transform:translateY(18px);
+  transition:all .35s var(--ease);
+}
+.back-top.show{ opacity:1; visibility:visible; transform:none; }
+.back-top:hover{ transform:translateY(-4px) scale(1.06); }
+.back-top svg{ width:20px; height:20px; }
+
+.toasts{ position:fixed; right:1.2rem; bottom:5.5rem; z-index:9000; display:flex; flex-direction:column; gap:.6rem; pointer-events:none; }
+.toast{
+  display:flex; align-items:center; gap:.65rem;
+  min-width:250px; max-width:340px; padding:.85rem 1rem;
+  border-radius:14px; font-size:.86rem; font-weight:500; color:var(--text);
+  background:var(--surface-solid); border:1px solid var(--border);
+  box-shadow:var(--shadow-lg);
+  animation:toastIn .4s var(--ease);
+  pointer-events:auto;
+}
+.toast svg{ width:18px; height:18px; flex:none; }
+.toast.success{ border-left:3px solid #31d0aa; }
+.toast.success svg{ color:#31d0aa; }
+.toast.error{ border-left:3px solid #ff6b81; }
+.toast.error svg{ color:#ff6b81; }
+.toast.info{ border-left:3px solid var(--pink); }
+.toast.info svg{ color:var(--pink); }
+.toast.out{ animation:toastOut .35s var(--ease) forwards; }
+@keyframes toastIn{ from{ opacity:0; transform:translateX(40px);} to{ opacity:1; transform:none;} }
+@keyframes toastOut{ to{ opacity:0; transform:translateX(40px);} }
+
+.lightbox{
+  position:fixed; inset:0; z-index:9500;
+  display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:1rem;
+  padding:2rem; background:rgba(5,3,9,.94);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  animation:fadeIn .3s var(--ease);
+}
+@keyframes fadeIn{ from{ opacity:0;} to{ opacity:1;} }
+.lightbox[hidden]{ display:none; }
+.lightbox figure{ margin:0; display:grid; justify-items:center; gap:.9rem; max-height:88vh; }
+.lightbox img{ max-width:min(1100px,90vw); max-height:78vh; object-fit:contain; border-radius:14px; box-shadow:var(--shadow-lg); }
+.lightbox figcaption{ color:#e8dff2; font-size:.86rem; text-align:center; max-width:760px; }
+.lb-close, .lb-nav{
+  width:48px; height:48px; border-radius:50%; display:grid; place-items:center;
+  background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22);
+  color:#fff; cursor:pointer; transition:background .25s, transform .25s;
+}
+.lb-close{ position:absolute; top:1.4rem; right:1.4rem; }
+.lb-close:hover, .lb-nav:hover{ background:rgba(255,255,255,.24); transform:scale(1.06); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1080px){
+  .toolbar{ grid-template-columns:1fr 1fr; }
+  .contact-grid{ grid-template-columns:1fr; }
+  .footer-grid{ grid-template-columns:1fr 1fr; }
+}
+
+@media (max-width:1000px) {
+  .poster-gallery { flex-direction: column; gap: 2rem; padding: 2rem 1rem; }
+  .poster-left, .poster-right { width: 100%; text-align: center; align-items: center; }
+  .poster-left .poster-number { font-size: 3rem; }
+  .poster-left .poster-title { font-size: 1.8rem; }
+  .poster-right .poster-footer { margin-top: 1rem; margin-bottom: 0; }
+  .poster-stack { transform: scale(0.8); margin: -2rem 0; }
+}
+
+@media (max-width:900px){
+  .nav-links{
+    position:fixed; inset:var(--nav-h) 0 auto 0;
+    flex-direction:column; align-items:stretch; gap:.2rem;
+    padding:1rem;
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(24px) saturate(160%); backdrop-filter:blur(24px) saturate(160%);
+    border-bottom:1px solid var(--border);
+    box-shadow:var(--shadow-lg);
+    transform:translateY(-120%); opacity:0; pointer-events:none;
+    transition:transform .42s var(--ease), opacity .3s;
+    max-height:calc(100svh - var(--nav-h)); overflow-y:auto;
+  }
+  .nav-links.open{ transform:none; opacity:1; pointer-events:auto; }
+  .nav-links a{ padding:.85rem 1rem; border-radius:12px; font-size:.95rem; }
+  .nav-links a::after{ display:none; }
+  .nav-links a.active{ background:var(--grad); color:#fff; }
+  .hamburger{ display:grid; }
+  .profile-name{ display:none; }
+  .hero-cards{ grid-template-columns:1fr; }
+  .hero{ min-height:auto; }
+  .form-row{ grid-template-columns:1fr; }
+  .grid.countries{ grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
+  
+  #globeWrap{ width:min(75vh, 95vw, 720px); height:min(75vh, 95vw, 720px); }
+  .contact-globe-fade{ background:radial-gradient(circle at 50% 35%, transparent 15%, var(--bg) 72%); }
+}
+
+@media (max-width:620px){
+  :root{ --nav-h:66px; }
+  .brand-text{ display:none; }
+  .toolbar{ grid-template-columns:1fr; }
+  .footer-grid{ grid-template-columns:1fr; }
+  .hero-search{ flex-direction:column; }
+  .hero-search .btn{ width:100%; }
+  .hero-actions{ width:100%; }
+  .hero-actions .btn{ flex:1; }
+  .cc-meta{ grid-template-columns:1fr; }
+  .dh-flag{ width:72px; }
+  .lightbox{ grid-template-columns:1fr; padding:1rem; }
+  .lb-prev, .lb-next{ display:none; }
+  .toasts{ left:1rem; right:1rem; bottom:5rem; }
+  .toast{ max-width:none; }
+  .detail-hero{ min-height:auto; }
+  #globeWrap{ width:min(65vh, 100vw, 520px); height:min(65vh, 100vw, 520px); }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  .reveal{ opacity:1 !important; transform:none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ PRELOADER ============ -->
+<div id="preloader" class="preloader">
+  <div class="preloader-globe"><i data-lucide="earth"></i></div>
+  <p>Loading <strong>World Explorer</strong>…</p>
+  <div class="preloader-bar"><span></span></div>
+</div>
+
+<!-- ============ NAVBAR ============ -->
+<header class="navbar" id="navbar">
+  <div class="nav-inner container-wide">
+    <a class="brand" href="#/" aria-label="World Explorer home">
+      <span class="brand-mark"><i data-lucide="earth"></i></span>
+      <span class="brand-text">World<strong>Explorer</strong></span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href="#/" data-nav="home">Home</a>
+      <a href="#/explore" data-nav="explore">Explore</a>
+      <a href="#/regions" data-nav="regions">Regions</a>
+      <a href="#/destinations" data-nav="destinations">Destinations</a>
+      <a href="#/about" data-nav="about">About</a>
+      <a href="#/contact" data-nav="contact">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+        <i data-lucide="moon"></i>
+      </button>
+
+      <a class="icon-btn" href="#/favorites" aria-label="Favorites" title="Favorites">
+        <i data-lucide="heart"></i>
+        <span class="badge" id="favBadge">0</span>
+      </a>
+
+      <div class="profile" id="profile">
+        <button class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu">
+          <span class="avatar avatar-sm" id="navAvatar">W</span>
+          <span class="profile-name" id="navName">Account</span>
+          <i data-lucide="chevron-down" class="chev"></i>
+        </button>
+        <div class="dropdown" id="profileMenu" role="menu"></div>
+      </div>
+
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ APP ROOT ============ -->
+<main id="app" tabindex="-1"></main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#/">
+        <span class="brand-mark"><i data-lucide="earth"></i></span>
+        <span class="brand-text">World<strong>Explorer</strong></span>
+      </a>
+      <p>Your gateway to the world — countries, cultures, destinations and stories from every corner of the planet.</p>
+        <div class="social">
+          <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter / X">
+            <svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>
+          </a>
+          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+          </a>
+          <a href="https://github.com" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+          </a>
+          <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Stay in the loop</h4>
+        <p class="muted">Get travel inspiration in your inbox.</p>
+        <form class="newsletter" id="newsletterForm">
+          <input class="input" type="email" placeholder="you@example.com" aria-label="Email address" required />
+          <button class="btn btn-primary btn-sm" type="submit"><i data-lucide="send"></i></button>
+        </form>
+        <div class="footer-note" id="newsletterNote"></div>
+      </div>
+  </div>
+
+  <div class="footer-bottom container">
+    <p>© <span id="year">2025</span> World Explorer. Built with HTML, CSS &amp; Vanilla JavaScript.</p>
+    <p class="muted">Country data by REST Countries · Photos by Wikimedia Commons</p>
+  </div>
+</footer>
+
+<!-- ============ BACK TO TOP ============ -->
+<button id="backTop" class="back-top" aria-label="Back to top" title="Back to top">
+  <i data-lucide="arrow-up"></i>
+</button>
+
+<!-- ============ LIGHTBOX ============ -->
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Close"><i data-lucide="x"></i></button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous image"><i data-lucide="chevron-left"></i></button>
+  <figure>
+    <img id="lbImg" alt="" />
+    <figcaption id="lbCaption"></figcaption>
+  </figure>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Next image"><i data-lucide="chevron-right"></i></button>
+</div>
+
+<!-- ============ TOASTS ============ -->
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<!-- ============ LIBRARIES ============ -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+    /* ============================================================
+   WORLD EXPLORER — Complete Vanilla JS SPA (Marquee + Poster)
+   ============================================================ */
+
+/* ---------------- helpers ---------------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const num = n => Number(n || 0).toLocaleString('en-US');
+const compact = n => {
+  n = Number(n || 0);
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K';
+  return String(n);
+};
+const icons = () => { if (window.lucide) window.lucide.createIcons({ attrs: { 'stroke-width': 1.8 } }); };
+const on = (el, ev, fn) => el && el.addEventListener(ev, fn);
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
+};
+
+function toast(msg, type = 'info') {
+  const wrap = $('#toasts');
+  if (!wrap) return;
+  const ic = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info';
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = `<i data-lucide="${ic}"></i><span>${esc(msg)}</span>`;
+  wrap.appendChild(t);
+  icons();
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 360); }, 3400);
+}
+
+/* ---------------- auth ---------------- */
+async function hashPass(pw) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('we$' + pw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    let h = 0; const s = 'we$' + pw;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return 'fb' + Math.abs(h).toString(16);
+  }
+}
+
+const auth = {
+  users() { return store.get('we_users', []); },
+  saveUsers(l) { store.set('we_users', l); },
+  current() {
+    const id = store.get('we_session', null);
+    if (!id) return null;
+    return this.users().find(u => u.id === id) || null;
+  },
+  update(patch) {
+    const u = this.current(); if (!u) return null;
+    const list = this.users();
+    const i = list.findIndex(x => x.id === u.id);
+    if (i < 0) return null;
+    list[i] = { ...list[i], ...patch };
+    this.saveUsers(list);
+    return list[i];
+  },
+  async register(d) {
+    const list = this.users();
+    if (list.some(u => u.email.toLowerCase() === d.email.toLowerCase()))
+      throw new Error('An account with this email already exists.');
+    if (list.some(u => u.username.toLowerCase() === d.username.toLowerCase()))
+      throw new Error('This username is already taken.');
+    const user = {
+      id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: d.name, username: d.username, email: d.email,
+      pass: await hashPass(d.password),
+      country: d.country || '', city: d.city || '',
+      avatar: d.avatar || '', bio: '',
+      prefs: { theme: document.documentElement.dataset.theme },
+      createdAt: new Date().toISOString()
+    };
+    list.push(user);
+    this.saveUsers(list);
+    store.set('we_session', user.id);
+    mergeGuestFavorites(user.id);
+    return user;
+  },
+  async login(idf, pw) {
+    const pass = await hashPass(pw);
+    const u = this.users().find(
+      x => (x.email.toLowerCase() === idf.toLowerCase() || x.username.toLowerCase() === idf.toLowerCase()) && x.pass === pass
+    );
+    if (!u) throw new Error('Incorrect credentials. Please try again.');
+    store.set('we_session', u.id);
+    mergeGuestFavorites(u.id);
+    return u;
+  },
+  logout() { store.del('we_session'); }
+};
+
+/* ---------------- favorites & recents ---------------- */
+const favKey = () => { const u = auth.current(); return u ? `we_fav_${u.id}` : 'we_fav_guest'; };
+
+const favorites = {
+  all() { return store.get(favKey(), []); },
+  has(code) { return this.all().includes(code); },
+  toggle(code) {
+    const list = this.all();
+    const i = list.indexOf(code);
+    if (i > -1) list.splice(i, 1); else list.unshift(code);
+    store.set(favKey(), list);
+    updateFavBadge();
+    return i === -1;
+  }
+};
+
+function mergeGuestFavorites(uid) {
+  const guest = store.get('we_fav_guest', []);
+  if (!guest.length) return;
+  const mine = store.get('we_fav_' + uid, []);
+  const merged = [...new Set([...mine, ...guest])];
+  store.set('we_fav_' + uid, merged);
+  store.del('we_fav_guest');
+}
+
+function updateFavBadge() {
+  const b = $('#favBadge');
+  if (b) {
+    const n = favorites.all().length;
+    b.textContent = n;
+    b.style.display = n ? 'grid' : 'none';
+  }
+}
+
+const recent = {
+  all() { return store.get('we_recent', []); },
+  add(code) {
+    const l = [code, ...this.all().filter(c => c !== code)].slice(0, 12);
+    store.set('we_recent', l);
+  }
+};
+
+/* ---------------- photo pool ---------------- */
+const PHOTO_POOL = [
+  '1502602898657-3e91760cbb34','1499856871958-5b9627545d1a','1523906834658-6e24ef2386f9',
+  '1533105079780-92b9be482077','1513635269975-59663e0ac1ad','1513407030348-c983a97b98d8',
+  '1540959733332-eab4deabeeaf','1524413840807-0c3cb6fa808d','1485871981521-5b1fd3805eee',
+  '1560969184-10fe8719e047','1583422409516-2895a77efded','1512453979798-5ea266f8880c',
+  '1518684079-3c830dcef090','1548013146-72479768bada','1503917988258-f87a78e3c995',
+  '1526392060635-9d6019884377','1506905925346-21bda4d32df4','1519681393784-d120267933ba',
+  '1476514525535-07fb3b4ae5f1','1501785888041-af3ef285b470','1493246507139-91e8fad9978e',
+  '1464822759023-fed622ff2c3b','1500530855697-b586d89ba3ee','1507525428034-b723cf961d3e',
+  '1559827260-dc66d52bef19','1469854523086-cc02fe5d8800','1488646953014-85cb44e25828',
+  '1502920917128-1aa500764cbd','1477959858617-67f85cf4f1df','1449824913935-59a10b8d2000',
+  '1523805009345-7448845a9e53','1516026672322-bc52d61a55d5','1547471080-7cc2caa01a7e',
+  '1571401835393-8c5f35328320','1524231757912-21f4fe3a7200','1513326738677-b964603b136d',
+  '1541849546-216549ae216d','1493976040374-85c8e12f0c0e','1547981609-4b6bfe67ca0b',
+  '1467269204594-9661b134dd2b','1519677100203-a0e668c92439','1543783207-ec64e4d95325',
+  '1534351590666-13e3e96b5017','1471623320832-752e8bbf8413','1555881400-74d7acaacd8b',
+  '1528181304800-259b08848526','1552465011-b4e21bf6e79a','1519046904884-53103b34b206',
+  '1525625293386-3f8f99389edd','1565967511849-76a60a516170','1533050487297-09b450131914',
+  '1570077188670-e3a8d69ac5ff','1518548419970-58e3b4079ab2','1537996194471-e657df975ab4',
+  '1552832230-c0197dd311b5','1523482580672-f109ba8cb9be','1509316785289-025f5b846b35',
+  '1529655683826-aba9b3e77383','1544551763-46a013bb70d5','1508804185872-d7badad00f7d'
+];
+
+function photoFor(seed, size = 900) {
+  let h = 0;
+  const s = String(seed || 'world');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  const id = PHOTO_POOL[h % PHOTO_POOL.length];
+  return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${size}&q=72`;
+}
+
+const FALLBACK_IMG =
+  'data:image/svg+xml;utf8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a2387"/><stop offset=".55" stop-color="#e94057"/><stop offset="1" stop-color="#f27121"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="400" cy="250" r="96" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="6"/><ellipse cx="400" cy="250" rx="40" ry="96" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="5"/></svg>`
+);
+
+const imgErr = `onerror="this.onerror=null;this.src='${FALLBACK_IMG}'"`;
+
+/* ---------------- state ---------------- */
+const state = {
+  countries: [],
+  byCode: {},
+  loaded: false,
+  loading: null,
+  regionNames: ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica'],
+  explore: { q: '', region: 'All', sort: 'name-asc', shown: 24, favOnly: false },
+  gallery: [],
+  galleryIndex: 0,
+  cleanups: []
+};
+
+/* ---------------- robust country loader ---------------- */
+const PRIMARY_FIELDS = 'name,cca2,cca3,capital,region,subregion,population,area,flags,currencies,languages,timezones,borders,idd,tld,car,independent,latlng,maps';
+
+function fetchWithTimeout(url, ms = 12000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
+}
+
+function emoji(cca2) {
+  if (!cca2 || cca2.length !== 2) return '🌍';
+  return String.fromCodePoint(...cca2.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0)));
+}
+
+function continentOf(c) {
+  if (c.region === 'Antarctic') return 'Antarctica';
+  if (c.region === 'Americas') return /south/i.test(c.subregion || '') ? 'South America' : 'North America';
+  return c.region || 'Other';
+}
+
+function normalize(c) {
+  return {
+    code: c.cca3,
+    code2: c.cca2,
+    name: c.name?.common || 'Unknown',
+    official: c.name?.official || c.name?.common || 'Unknown',
+    flag: c.flags?.svg || c.flags?.png || '',
+    emoji: emoji(c.cca2),
+    capital: (c.capital && c.capital[0]) || '—',
+    region: continentOf(c),
+    rawRegion: c.region || '—',
+    subregion: c.subregion || '—',
+    population: c.population || 0,
+    area: c.area || 0,
+    languages: c.languages ? Object.values(c.languages) : [],
+    currencies: c.currencies
+      ? Object.entries(c.currencies).map(([k, v]) => ({ code: k, name: v.name, symbol: v.symbol || '' }))
+      : [],
+    timezones: c.timezones || [],
+    borders: c.borders || [],
+    tld: (c.tld || []).join(', ') || '—',
+    idd: (c.idd?.root || '') + (c.idd?.suffixes?.[0] || ''),
+    driving: c.car?.side || '—',
+    independent: c.independent ? 'Yes' : 'No',
+    latlng: c.latlng || [],
+    maps: c.maps?.googleMaps || ''
+  };
+}
+
+function normalizeMledoze(c) {
+  const cca2 = c.cca2 || '';
+  return {
+    code: c.cca3 || cca2,
+    code2: cca2,
+    name: c.name?.common || 'Unknown',
+    official: c.name?.official || c.name?.common || 'Unknown',
+    flag: cca2 ? `https://flagcdn.com/${cca2.toLowerCase()}.svg` : '',
+    emoji: emoji(cca2),
+    capital: (c.capital && c.capital[0]) || '—',
+    region: continentOf(c),
+    rawRegion: c.region || '—',
+    subregion: c.subregion || '—',
+    population: c.population || 0,
+    area: c.area || 0,
+    languages: c.languages ? Object.values(c.languages) : [],
+    currencies: c.currencies
+      ? Object.entries(c.currencies).map(([k, v]) => ({ code: k, name: v.name, symbol: v.symbol || '' }))
+      : [],
+    timezones: c.timezones || [],
+    borders: c.borders || [],
+    tld: (c.tld || []).join(', ') || '—',
+    idd: (c.idd?.root || '') + (c.idd?.suffixes?.[0] || ''),
+    driving: c.car?.side || '—',
+    independent: c.independent ? 'Yes' : 'No',
+    latlng: c.latlng || [],
+    maps: c.maps?.googleMaps || ''
+  };
+}
+
+const CACHE_KEY = 'we_countries_v2';
+
+async function loadCountries() {
+  if (state.loaded) return state.countries;
+  if (state.loading) return state.loading;
+
+  state.loading = (async () => {
+    const cache = store.get(CACHE_KEY, null);
+    const cacheValid = cache && Array.isArray(cache.d) && cache.d.length > 100;
+
+    if (cacheValid && Date.now() - cache.t < 864e5) {
+      state.countries = cache.d;
+      state.byCode = Object.fromEntries(cache.d.map(c => [c.code, c]));
+      state.loaded = true;
+      return state.countries;
+    }
+
+    try {
+      const res = await fetchWithTimeout(
+        `https://restcountries.com/v3.1/all?fields=${PRIMARY_FIELDS}`, 12000
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const raw = await res.json();
+      if (!Array.isArray(raw) || raw.length < 100) throw new Error('Invalid payload');
+      const data = raw.map(normalize).filter(c => c.code).sort((a, b) => a.name.localeCompare(b.name));
+      state.countries = data;
+      state.byCode = Object.fromEntries(data.map(c => [c.code, c]));
+      state.loaded = true;
+      store.set(CACHE_KEY, { t: Date.now(), d: data });
+      return data;
+    } catch (err) {
+      console.warn('Primary API failed:', err.message);
+    }
+
+    try {
+      const res = await fetchWithTimeout(
+        'https://raw.githubusercontent.com/mledoze/countries/master/countries.json', 15000
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const raw = await res.json();
+      if (!Array.isArray(raw) || raw.length < 100) throw new Error('Invalid payload');
+      const data = raw.map(normalizeMledoze).filter(c => c.code).sort((a, b) => a.name.localeCompare(b.name));
+      state.countries = data;
+      state.byCode = Object.fromEntries(data.map(c => [c.code, c]));
+      state.loaded = true;
+      store.set(CACHE_KEY, { t: Date.now(), d: data });
+      toast('Loaded countries from fallback data source.', 'info');
+      return data;
+    } catch (err) {
+      console.warn('GitHub fallback failed:', err.message);
+    }
+
+    if (cacheValid) {
+      state.countries = cache.d;
+      state.byCode = Object.fromEntries(cache.d.map(c => [c.code, c]));
+      state.loaded = true;
+      toast('Live APIs unavailable — using cached data.', 'info');
+      return state.countries;
+    }
+
+    throw new Error('All country data sources are unavailable. Check your internet connection.');
+  })();
+
+  return state.loading;
+}
+
+async function wikiPhotos(term, count = 9) {
+  const url =
+    'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*' +
+    '&generator=search&gsrnamespace=6&gsrlimit=' + count +
+    '&gsrsearch=' + encodeURIComponent(term + ' filetype:bitmap') +
+    '&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800';
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Wikimedia request failed');
+  const json = await res.json();
+  const pages = json?.query?.pages;
+  if (!pages) return [];
+  return Object.values(pages)
+    .map(p => {
+      const info = p.imageinfo?.[0];
+      if (!info) return null;
+      const caption = (info.extmetadata?.ImageDescription?.value || p.title || '')
+        .replace(/<[^>]*>/g, '').trim().slice(0, 130) || p.title;
+      return { url: info.thumburl || info.url, caption, page: info.descriptionurl };
+    })
+    .filter(Boolean);
+}
+
+/* ---------------- card renderers ---------------- */
+function countryCard(c, i = 0) {
+  const cur = c.currencies[0];
+  const fav = favorites.has(c.code);
+  return `
+  <article class="country-card reveal" style="animation-delay:${Math.min(i, 12) * 40}ms">
+    <div class="cc-media">
+      <img src="${photoFor(c.code)}" alt="Landscape of ${esc(c.name)}" loading="lazy" ${imgErr}>
+      <span class="cc-flag" title="Flag of ${esc(c.name)}">${c.emoji}</span>
+      <button class="fav-btn ${fav ? 'active' : ''}" data-fav="${c.code}"
+              aria-label="${fav ? 'Remove from' : 'Add to'} favorites" aria-pressed="${fav}">
+        <i data-lucide="heart"></i>
+      </button>
+    </div>
+    <div class="cc-body">
+      <h3>${esc(c.name)}</h3>
+      <ul class="cc-meta">
+        <li><i data-lucide="landmark"></i><span>${esc(c.capital)}</span></li>
+        <li><i data-lucide="globe-2"></i><span>${esc(c.region)}</span></li>
+        <li><i data-lucide="users"></i><span>${compact(c.population)}</span></li>
+        <li><i data-lucide="coins"></i><span>${esc(cur ? (cur.name + (cur.symbol ? ' ' + cur.symbol : '')) : '—')}</span></li>
+      </ul>
+      <a class="btn btn-primary btn-sm" href="#/country/${c.code}">View Details <i data-lucide="arrow-right"></i></a>
+    </div>
+  </article>`;
+}
+
+function skeletonGrid(n = 8) {
+  return `<div class="grid countries">${Array.from({ length: n }).map(() => `
+    <div class="skeleton-card">
+      <div class="sk-media skeleton"></div>
+      <div class="sk-line skeleton"></div>
+      <div class="sk-line skeleton w60"></div>
+      <div class="sk-line skeleton w60" style="margin-bottom:1.2rem"></div>
+    </div>`).join('')}</div>`;
+}
+
+function emptyState(title, text, cta = '') {
+  return `<div class="empty">
+    <i data-lucide="compass"></i>
+    <h3>${esc(title)}</h3>
+    <p class="muted">${esc(text)}</p>
+    ${cta}
+  </div>`;
+}
+
+function regionMeta(name) {
+  const map = {
+    Africa:        { desc: '54 nations, endless savannas, ancient empires and vibrant cultures.', photo: '1523805009345-7448845a9e53' },
+    Asia:          { desc: 'The largest continent — megacities, temples, deserts and Himalaya peaks.', photo: '1540959733332-eab4deabeeaf' },
+    Europe:        { desc: 'Historic capitals, alpine scenery and a patchwork of languages.', photo: '1502602898657-3e91760cbb34' },
+    'North America': { desc: 'From Arctic tundra to tropical coasts and towering skylines.', photo: '1485871981521-5b1fd3805eee' },
+    'South America': { desc: 'Amazon rainforest, Andean peaks, and rhythms of Latin culture.', photo: '1526392060635-9d6019884377' },
+    Oceania:       { desc: 'Island nations, coral reefs and vast outback wilderness.', photo: '1509316785289-025f5b846b35' },
+    Antarctica:    { desc: 'The frozen frontier — ice shelves, research stations and penguins.', photo: '1519681393784-d120267933ba' }
+  };
+  return map[name] || { desc: 'Explore this region of the world.', photo: '1506905925346-21bda4d32df4' };
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function viewHome() {
+  return `
+  <section class="hero">
+    <div class="hero-bg"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1900&q=75" alt="Earth from space" ${imgErr}></div>
+    <div class="hero-overlay"></div>
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <div class="container hero-inner">
+      <span class="pill"><i data-lucide="sparkles"></i> Explore 195+ Countries</span>
+      <h1>Discover the World,<br><span class="grad">One Country at a Time.</span></h1>
+      <p class="lead">Dive into countries, cultures, capitals and destinations from every corner of the planet — with real photographs, live statistics, maps and photo galleries.</p>
+
+      <form class="hero-search" id="heroSearchForm" autocomplete="off">
+        <input class="input" id="heroSearch" placeholder="Search a country, capital or region…" aria-label="Search countries">
+        <button class="btn btn-primary" type="submit"><i data-lucide="search"></i> Search</button>
+        <div class="suggest" id="heroSuggest"></div>
+      </form>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#/explore">Explore Countries <i data-lucide="arrow-right"></i></a>
+        <a class="btn btn-ghost" href="#/destinations"><i data-lucide="compass"></i> Discover More</a>
+      </div>
+
+      <div class="hero-cards">
+        <div class="glass-card"><strong>195+</strong><span>COUNTRIES</span></div>
+        <div class="glass-card"><strong>7</strong><span>CONTINENTS</span></div>
+        <div class="glass-card"><strong>1000s</strong><span>DESTINATIONS</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="pill"><i data-lucide="globe-2"></i> Featured</span>
+        <h2 style="margin-top:.8rem">Popular countries to explore</h2>
+        <p class="muted">Live country data fetched from the REST Countries API.</p>
+      </div>
+      
+      <!-- Marquee Wrapper for Popular Countries -->
+      <div class="marquee-wrapper">
+        <div class="marquee-track" id="homeFeatured">
+          ${skeletonGrid(4)}
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:2rem">
+        <a class="btn btn-ghost" href="#/explore">View all countries <i data-lucide="arrow-right"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="cta-band reveal">
+        <h2>Ready to find your next destination?</h2>
+        <p>Create a free account to save favorite countries, build your travel wishlist and track everywhere you've explored.</p>
+        <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap">
+          <a class="btn btn-ghost" href="#/register"><i data-lucide="user-plus"></i> Create account</a>
+          <a class="btn btn-ghost" href="#/explore"><i data-lucide="compass"></i> Start exploring</a>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+async function afterHome() {
+  const input = $('#heroSearch');
+  const box = $('#heroSuggest');
+  const form = $('#heroSearchForm');
+
+  on(form, 'submit', e => {
+    e.preventDefault();
+    const q = input.value.trim();
+    location.hash = q ? `#/explore?q=${encodeURIComponent(q)}` : '#/explore';
+  });
+
+  on(input, 'input', async () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { box.classList.remove('show'); return; }
+    try {
+      const list = await loadCountries();
+      const hits = list.filter(c =>
+        c.name.toLowerCase().includes(q) || c.capital.toLowerCase().includes(q)
+      ).slice(0, 6);
+      box.innerHTML = hits.length
+        ? hits.map(c => `<a href="#/country/${c.code}"><span class="flag">${c.emoji}</span> ${esc(c.name)} <small>${esc(c.capital)}</small></a>`).join('')
+        : `<a href="#/explore?q=${encodeURIComponent(q)}"><i data-lucide="search"></i> Search all countries for “${esc(q)}”</a>`;
+      box.classList.add('show');
+      icons();
+    } catch { box.classList.remove('show'); }
+  });
+
+  document.addEventListener('click', e => {
+    if (box && !box.contains(e.target) && e.target !== input) box.classList.remove('show');
+  });
+
+  try {
+    await loadCountries();
+    const picks = ['FRA', 'JPN', 'BRA', 'ITA', 'AUS', 'EGY', 'IND', 'CAN', 'USA', 'GBR', 'DEU', 'CHN']
+      .map(c => state.byCode[c]).filter(Boolean);
+    
+    // Duplicate the cards to create a seamless infinite scroll
+    const cardHtml = picks.map((c, i) => countryCard(c, i)).join('');
+    const box2 = $('#homeFeatured');
+    if (box2) {
+      box2.innerHTML = `<div style="display:flex;gap:1.5rem;">${cardHtml}</div><div style="display:flex;gap:1.5rem;">${cardHtml}</div>`;
+      bindFavButtons();
+      icons();
+    }
+  } catch (err) {
+    console.error('[World Explorer] Home load failed:', err);
+    const box2 = $('#homeFeatured');
+    if (box2) box2.innerHTML = `<div class="empty">Could not load countries. Check your connection.</div>`;
+    icons();
+  }
+}
+
+/* ============================================================
+   EXPLORE
+   ============================================================ */
+function viewExplore() {
+  return `
+  <section class="section" style="padding-top:calc(var(--nav-h) + 2.5rem)">
+    <div class="container">
+      <div class="section-head">
+        <span class="pill"><i data-lucide="compass"></i> Explore</span>
+        <h1 style="margin-top:.8rem;font-size:clamp(1.8rem,4vw,2.8rem)">Explore Countries</h1>
+        <p class="muted">Search, filter and sort 195+ countries using live API data.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="field search-wrap">
+          <i data-lucide="search"></i>
+          <input class="input" id="exSearch" placeholder="Search by country or capital…" aria-label="Search countries">
+        </div>
+        <div class="field">
+          <select class="select" id="exRegion" aria-label="Filter by region">
+            <option value="All">All regions</option>
+            ${state.regionNames.map(r => `<option value="${r}">${r}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <select class="select" id="exSort" aria-label="Sort countries">
+            <option value="name-asc">Name (A–Z)</option>
+            <option value="name-desc">Name (Z–A)</option>
+            <option value="pop-desc">Population (high → low)</option>
+            <option value="pop-asc">Population (low → high)</option>
+            <option value="area-desc">Area (largest)</option>
+          </select>
+        </div>
+        <div class="field">
+          <select class="select" id="exFav" aria-label="Filter favorites">
+            <option value="all">All countries</option>
+            <option value="fav">Favorites only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="results-bar">
+        <span id="exCount">Loading…</span>
+        <button class="chip" id="exReset"><i data-lucide="rotate-ccw"></i> Reset filters</button>
+      </div>
+
+      <div id="exGrid">${skeletonGrid(8)}</div>
+
+      <div style="text-align:center;margin-top:2.2rem">
+        <button class="btn btn-primary" id="exMore" style="display:none">Load More <i data-lucide="chevron-down"></i></button>
+      </div>
+    </div>
+  </section>`;
+}
+
+function filterCountries() {
+  const { q, region, sort, favOnly } = state.explore;
+  let list = state.countries.slice();
+  if (q) {
+    const s = q.toLowerCase();
+    list = list.filter(c => c.name.toLowerCase().includes(s) || c.capital.toLowerCase().includes(s));
+  }
+  if (region && region !== 'All') list = list.filter(c => c.region === region);
+  if (favOnly) {
+    const favs = favorites.all();
+    list = list.filter(c => favs.includes(c.code));
+  }
+  switch (sort) {
+    case 'name-desc': list.sort((a, b) => b.name.localeCompare(a.name)); break;
+    case 'pop-desc': list.sort((a, b) => b.population - a.population); break;
+    case 'pop-asc': list.sort((a, b) => a.population - b.population); break;
+    case 'area-desc': list.sort((a, b) => b.area - a.area); break;
+    default: list.sort((a, b) => a.name.localeCompare(b.name));
+  }
+  return list;
+}
+
+function renderExploreGrid() {
+  const grid = $('#exGrid');
+  const countEl = $('#exCount');
+  const moreBtn = $('#exMore');
+  if (!grid) return;
+
+  const all = filterCountries();
+  const shown = all.slice(0, state.explore.shown);
+
+  if (countEl) countEl.textContent = `${all.length} ${all.length === 1 ? 'country' : 'countries'} found`;
+
+  if (!all.length) {
+    grid.innerHTML = emptyState('No countries found', 'Try a different search term or reset the filters.',
+      `<button class="btn btn-ghost btn-sm" onclick="document.getElementById('exReset').click()">Reset filters</button>`);
+    icons();
+    if (moreBtn) moreBtn.style.display = 'none';
+    return;
+  }
+
+  grid.innerHTML = `<div class="grid countries">${shown.map((c, i) => countryCard(c, i)).join('')}</div>`;
+  bindFavButtons();
+  icons();
+  observeReveals();
+  if (moreBtn) moreBtn.style.display = all.length > state.explore.shown ? 'inline-flex' : 'none';
+}
+
+async function afterExplore(q) {
+  const s = state.explore;
+  s.q = q.get('q') || '';
+  s.region = q.get('region') || 'All';
+  s.sort = 'name-asc';
+  s.favOnly = false;
+  s.shown = 24;
+
+  const input = $('#exSearch');
+  const region = $('#exRegion');
+  const sort = $('#exSort');
+  const fav = $('#exFav');
+  if (input) input.value = s.q;
+  if (region) region.value = s.region;
+
+  try {
+    await loadCountries();
+  } catch (err) {
+    console.error('[World Explorer] Explore load failed:', err);
+    const g = $('#exGrid');
+    if (g) g.innerHTML = emptyState('Failed to load countries', 'All country data sources are unavailable. Check your connection and try again.',
+      `<button class="btn btn-primary btn-sm" onclick="localStorage.removeItem('we_countries_v2');location.reload()">Retry</button>`);
+    icons();
+    return;
+  }
+
+  renderExploreGrid();
+
+  let t;
+  on(input, 'input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => { s.q = input.value.trim(); s.shown = 24; renderExploreGrid(); }, 220);
+  });
+  on(region, 'change', () => { s.region = region.value; s.shown = 24; renderExploreGrid(); });
+  on(sort, 'change', () => { s.sort = sort.value; renderExploreGrid(); });
+  on(fav, 'change', () => { s.favOnly = fav.value === 'fav'; s.shown = 24; renderExploreGrid(); });
+  on($('#exMore'), 'click', () => { s.shown += 24; renderExploreGrid(); });
+  on($('#exReset'), 'click', () => {
+    s.q = ''; s.region = 'All'; s.sort = 'name-asc'; s.favOnly = false; s.shown = 24;
+    input.value = ''; region.value = 'All'; sort.value = 'name-asc'; fav.value = 'all';
+    renderExploreGrid();
+    toast('Filters reset', 'info');
+  });
+}
+
+/* ============================================================
+   COUNTRY DETAIL
+   ============================================================ */
+function viewCountry(code) {
+  const c = state.byCode[code];
+  if (!c) {
+    return `<section class="section" style="padding-top:calc(var(--nav-h) + 3rem)">
+      <div class="container">${emptyState('Country not found', 'We could not find that country. It may have been mistyped.',
+        `<a class="btn btn-primary btn-sm" href="#/explore">Back to Explore</a>`)}</div></section>`;
+  }
+  const fav = favorites.has(c.code);
+  const density = c.area ? Math.round(c.population / c.area) : 0;
+  const neighbours = c.borders.map(b => state.byCode[b]).filter(Boolean);
+
+  return `
+  <section class="detail-hero">
+    <img class="dh-bg" src="${photoFor(c.code + '-hero', 1600)}" alt="Landscape of ${esc(c.name)}" ${imgErr}>
+    <div class="container dh-inner">
+      <img class="dh-flag" src="${c.flag}" alt="Flag of ${esc(c.name)}" ${imgErr}>
+      <div style="flex:1;min-width:240px">
+        <h1>${esc(c.name)} ${c.emoji}</h1>
+        <p>${esc(c.official)}</p>
+        <div class="dh-actions">
+          <button class="btn btn-primary" data-fav="${c.code}" aria-pressed="${fav}">
+            <i data-lucide="heart"></i> ${fav ? 'Remove Favorite' : 'Add to Favorites'}
+          </button>
+          <button class="btn btn-ghost" id="shareCountry"><i data-lucide="share-2"></i> Share</button>
+          <button class="btn btn-ghost" id="copyCountry"><i data-lucide="copy"></i> Copy Info</button>
+          <a class="btn btn-ghost" href="#/explore"><i data-lucide="arrow-left"></i> Back to Explore</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="grid stats" style="margin-bottom:2rem">
+      <div class="stat-card reveal"><div class="si"><i data-lucide="users"></i></div><strong>${num(c.population)}</strong><span>Population</span></div>
+      <div class="stat-card reveal"><div class="si"><i data-lucide="ruler"></i></div><strong>${num(c.area)} km²</strong><span>Total Area</span></div>
+      <div class="stat-card reveal"><div class="si"><i data-lucide="activity"></i></div><strong>${num(density)}/km²</strong><span>Population Density</span></div>
+      <div class="stat-card reveal"><div class="si"><i data-lucide="git-branch"></i></div><strong>${c.borders.length}</strong><span>Neighbouring Countries</span></div>
+      <div class="stat-card reveal"><div class="si"><i data-lucide="languages"></i></div><strong>${c.languages.length}</strong><span>Official Languages</span></div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:2.5rem">
+      <div class="panel reveal">
+        <div class="panel-head"><h3><i data-lucide="info"></i> Basic Information</h3></div>
+        <ul class="kv">
+          <li><span>Common name</span><span>${esc(c.name)}</span></li>
+          <li><span>Official name</span><span>${esc(c.official)}</span></li>
+          <li><span>Capital</span><span>${esc(c.capital)}</span></li>
+          <li><span>Region</span><span>${esc(c.region)}</span></li>
+          <li><span>Subregion</span><span>${esc(c.subregion)}</span></li>
+          <li><span>Independent</span><span>${c.independent}</span></li>
+          <li><span>Calling code</span><span>${esc(c.idd || '—')}</span></li>
+        </ul>
+      </div>
+
+      <div class="panel reveal">
+        <div class="panel-head"><h3><i data-lucide="settings-2"></i> Additional Information</h3></div>
+        <ul class="kv">
+          <li><span>Languages</span><span>${c.languages.length ? esc(c.languages.join(', ')) : '—'}</span></li>
+          <li><span>Currencies</span><span>${c.currencies.length
+            ? esc(c.currencies.map(x => `${x.name} (${x.symbol || x.code})`).join(', ')) : '—'}</span></li>
+          <li><span>Time zones</span><span>${esc(c.timezones.slice(0, 3).join(', ') || '—')}</span></li>
+          <li><span>Internet domain</span><span>${esc(c.tld)}</span></li>
+          <li><span>Driving side</span><span style="text-transform:capitalize">${esc(c.driving)}</span></li>
+          <li><span>Neighbours</span><span>${neighbours.length
+            ? neighbours.slice(0, 4).map(n => `<a href="#/country/${n.code}" style="color:var(--pink)">${esc(n.name)}</a>`).join(', ') : 'None (island / isolated)'}</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel reveal" style="margin-bottom:2.5rem">
+      <div class="panel-head">
+        <h3><i data-lucide="map"></i> Location on the map</h3>
+        <a class="btn btn-ghost btn-sm" href="${esc(c.maps)}" target="_blank" rel="noopener">View on Google Maps <i data-lucide="external-link"></i></a>
+      </div>
+      <div id="countryMap" class="map-box"></div>
+    </div>
+
+    <!-- Poster Gallery Layout -->
+    <div class="poster-gallery reveal" style="margin-bottom:3rem">
+      <div class="poster-text poster-left">
+        <div class="poster-number">03</div>
+        <div class="poster-title">EXPLORE<br>${esc(c.name).toUpperCase()}</div>
+        <div class="poster-sub">PHOTOS<br>FROM<br>WIKIMEDIA</div>
+      </div>
+      
+      <div class="poster-stack" id="countryGallery">
+        <!-- Cards injected via JS -->
+        <div class="poster-card top-2 skeleton"></div>
+        <div class="poster-card top-1 skeleton"></div>
+        <div class="poster-card center skeleton"></div>
+        <div class="poster-card bottom-1 skeleton"></div>
+        <div class="poster-card bottom-2 skeleton"></div>
+      </div>
+
+      <div class="poster-text poster-right">
+        <div class="poster-highlight">MORE<br>THAN<br>A<br>LOOK</div>
+        <div class="poster-footer">PHOTOS<br>MOVE<br>IDEAS<br>STAY</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function afterCountry(code) {
+  const c = state.byCode[code];
+  if (!c) return;
+  recent.add(code);
+
+  const mapEl = $('#countryMap');
+  if (mapEl && window.L) {
+    try {
+      const map = L.map(mapEl, { scrollWheelZoom: false })
+        .setView(c.latlng.length ? c.latlng : [20, 0], c.latlng.length ? 4 : 2);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+      if (c.latlng.length) {
+        L.marker(c.latlng).addTo(map).bindPopup(`<strong>${esc(c.name)}</strong><br>${esc(c.capital)}`);
+      }
+      state.cleanups.push(() => { try { map.remove(); } catch {} });
+    } catch { mapEl.innerHTML = '<p class="muted" style="padding:1rem">Map unavailable.</p>'; }
+  }
+
+  on($('#shareCountry'), 'click', async () => {
+    const url = location.href;
+    const data = { title: `${c.name} — World Explorer`, text: `Explore ${c.name} on World Explorer`, url };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else { await navigator.clipboard.writeText(url); toast('Link copied to clipboard', 'success'); }
+    } catch {}
+  });
+
+  on($('#copyCountry'), 'click', async () => {
+    const text = `${c.name} (${c.official})\nCapital: ${c.capital}\nRegion: ${c.region} / ${c.subregion}\nPopulation: ${num(c.population)}\nArea: ${num(c.area)} km²\nCurrency: ${c.currencies.map(x => x.name).join(', ') || '—'}\nLanguages: ${c.languages.join(', ') || '—'}\nCalling code: ${c.idd || '—'}`;
+    try { await navigator.clipboard.writeText(text); toast('Country information copied', 'success'); }
+    catch { toast('Copy failed — your browser blocked clipboard access', 'error'); }
+  });
+
+  const gal = $('#countryGallery');
+  try {
+    let photos = await wikiPhotos(c.name + ' landmark', 5);
+    if (!photos.length) photos = await wikiPhotos(c.capital !== '—' ? c.capital : c.name, 5);
+    if (!photos.length) throw new Error('no photos');
+    
+    // Ensure we have exactly 5 images to fill the poster stack
+    while (photos.length < 5) {
+      photos.push(photos[0]);
+    }
+    state.gallery = photos.map(p => ({ url: p.url, caption: p.caption || c.name }));
+
+    gal.innerHTML = `
+      <div class="poster-card top-2" data-index="3"><img src="${photos[3].url}" ${imgErr}></div>
+      <div class="poster-card top-1" data-index="1"><img src="${photos[1].url}" ${imgErr}></div>
+      <div class="poster-card center" data-index="0"><img src="${photos[0].url}" ${imgErr}></div>
+      <div class="poster-card bottom-1" data-index="2"><img src="${photos[2].url}" ${imgErr}></div>
+      <div class="poster-card bottom-2" data-index="4"><img src="${photos[4].url}" ${imgErr}></div>
+    `;
+    
+    icons();
+    $$('.poster-card', gal).forEach(card => {
+      on(card, 'click', () => openLightbox(+card.dataset.index));
+    });
+  } catch {
+    gal.innerHTML = `<p class="muted">We couldn't load the photo gallery for ${esc(c.name)} right now. Please try again later.</p>`;
+  }
+}
+
+/* ============================================================
+   REGIONS
+   ============================================================ */
+function viewRegions() {
+  return `
+  <section class="section" style="padding-top:calc(var(--nav-h) + 2.5rem)">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="pill"><i data-lucide="map"></i> Regions</span>
+        <h1 style="margin-top:.8rem;font-size:clamp(1.8rem,4vw,2.8rem)">Explore the World's Regions</h1>
+        <p class="muted">Seven continents, one planet. Choose a region to browse its countries.</p>
+      </div>
+      <div class="grid regions" id="regionsGrid"></div>
+    </div>
+  </section>`;
+}
+
+async function afterRegions() {
+  const grid = $('#regionsGrid');
+  try { await loadCountries(); } catch (err) { console.error(err); }
+  if (!grid) return;
+  grid.innerHTML = state.regionNames.map((name, i) => {
+    const meta = regionMeta(name);
+    const count = state.countries.filter(c => c.region === name).length;
+    return `
+    <a class="media-card reveal" style="animation-delay:${i * 60}ms" href="#/explore?region=${encodeURIComponent(name)}">
+      <img src="https://images.unsplash.com/photo-${meta.photo}?auto=format&fit=crop&w=900&q=72" alt="${esc(name)}" loading="lazy" ${imgErr}>
+      <div class="mc-body">
+        <span class="mc-tag">${count} countries</span>
+        <h3>${esc(name)}</h3>
+        <p>${esc(meta.desc)}</p>
+        <span class="mc-link">Explore Region <i data-lucide="arrow-right"></i></span>
+      </div>
+    </a>`;
+  }).join('');
+  icons();
+  observeReveals();
+}
+
+/* ============================================================
+   DESTINATIONS
+   ============================================================ */
+const DESTINATIONS = [
+  { name: 'Paris', country: 'France', code: 'FRA', cat: 'Famous Cities', photo: '1502602898657-3e91760cbb34', desc: 'The City of Light — art, cafés and the Eiffel Tower.' },
+  { name: 'Kyoto', country: 'Japan', code: 'JPN', cat: 'Historical Places', photo: '1493976040374-85c8e12f0c0e', desc: 'Ancient temples, zen gardens and geisha districts.' },
+  { name: 'Santorini', country: 'Greece', code: 'GRC', cat: 'Beautiful Beaches', photo: '1533050487297-09b450131914', desc: 'Whitewashed villages above a sapphire caldera.' },
+  { name: 'Machu Picchu', country: 'Peru', code: 'PER', cat: 'Natural Wonders', photo: '1526392060635-9d6019884377', desc: 'The lost Inca citadel high in the Andes.' },
+  { name: 'Bali', country: 'Indonesia', code: 'IDN', cat: 'Natural Wonders', photo: '1537996194471-e657df975ab4', desc: 'Rice terraces, surf breaks and jungle temples.' },
+  { name: 'Rome', country: 'Italy', code: 'ITA', cat: 'Historical Places', photo: '1552832230-c0197dd311b5', desc: 'The Colosseum, the Vatican and 2,000 years of history.' },
+  { name: 'Dubai', country: 'United Arab Emirates', code: 'ARE', cat: 'Famous Cities', photo: '1512453979798-5ea266f8880c', desc: 'Record-breaking towers in the desert.' },
+  { name: 'Sydney', country: 'Australia', code: 'AUS', cat: 'Famous Cities', photo: '1509316785289-025f5b846b35', desc: 'Harbour views, beaches and the Opera House.' },
+  { name: 'Taj Mahal', country: 'India', code: 'IND', cat: 'Cultural Attractions', photo: '1548013146-72479768bada', desc: 'A marble mausoleum and a monument to love.' },
+  { name: 'Marrakech', country: 'Morocco', code: 'MAR', cat: 'Cultural Attractions', photo: '1547471080-7cc2caa01a7e', desc: 'Souks, spice markets and rose-coloured walls.' },
+  { name: 'Great Barrier Reef', country: 'Australia', code: 'AUS', cat: 'Natural Wonders', photo: '1544551763-46a013bb70d5', desc: 'The largest living structure on the planet.' },
+  { name: 'Serengeti', country: 'Tanzania', code: 'TZA', cat: 'Natural Wonders', photo: '1523805009345-7448845a9e53', desc: 'The great migration across endless plains.' }
+];
+
+function viewDestinations() {
+  return `
+  <section class="section" style="padding-top:calc(var(--nav-h) + 2.5rem)">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="pill"><i data-lucide="compass"></i> Inspiration</span>
+        <h1 style="margin-top:.8rem;font-size:clamp(1.8rem,4vw,2.8rem)">Destinations</h1>
+        <p class="muted">Hand-picked travel inspiration from every corner of the globe.</p>
+      </div>
+
+      <div class="tabs" id="destTabs">
+        ${['All', 'Popular Destinations', 'Natural Wonders', 'Historical Places', 'Beautiful Beaches', 'Famous Cities', 'Cultural Attractions']
+          .map((c, i) => `<button class="tab ${i === 0 ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}
+      </div>
+
+      <div class="grid destinations" id="destGrid"></div>
+    </div>
+  </section>`;
+}
+
+function renderDestinations(cat = 'All') {
+  const grid = $('#destGrid');
+  if (!grid) return;
+  const list = DESTINATIONS.filter(d =>
+    cat === 'All' || cat === 'Popular Destinations' ? true : d.cat === cat
+  );
+  grid.innerHTML = list.map((d, i) => `
+    <article class="media-card reveal" style="animation-delay:${i * 50}ms;min-height:330px">
+      <img src="https://images.unsplash.com/photo-${d.photo}?auto=format&fit=crop&w=900&q=72" alt="${esc(d.name)}" loading="lazy" ${imgErr}>
+      <div class="mc-body">
+        <span class="mc-tag">${esc(d.cat)}</span>
+        <h3>${esc(d.name)}</h3>
+        <p>${esc(d.desc)}</p>
+        <a class="mc-link" href="#/country/${d.code}">${esc(d.country)} · Explore Country <i data-lucide="arrow-right"></i></a>
+      </div>
+    </article>`).join('');
+  icons();
+  observeReveals();
+}
+
+function afterDestinations() {
+  renderDestinations('All');
+  $$('#destTabs .tab').forEach(tab => on(tab, 'click', () => {
+    $$('#destTabs .tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderDestinations(tab.dataset.cat);
+  }));
+}
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+function viewAbout() {
+  return `
+  <section class="section" style="padding-top:calc(var(--nav-h) + 2.5rem)">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="pill"><i data-lucide="heart-handshake"></i> About Us</span>
+        <h1 style="margin-top:.8rem;font-size:clamp(1.8rem,4vw,2.8rem)">Built for curious travellers</h1>
+        <p class="muted">World Explorer is a country-discovery platform that turns live open data into a beautiful, explorable atlas of the planet.</p>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:2.5rem">
+        <div class="panel reveal">
+          <h3><i data-lucide="globe-2"></i> What we do</h3>
+          <p class="muted">We aggregate live country data — population, area, currencies, languages, borders and time zones — and pair it with real photography so you can understand a place before you go.</p>
+        </div>
+        <div class="panel reveal">
+          <h3><i data-lucide="sparkles"></i> Why we built it</h3>
+          <p class="muted">Most travel sites show adverts before content. We wanted a clean, fast, accessible atlas where the data is real, the photos are real, and everything works without a dozen trackers.</p>
+        </div>
+        <div class="panel reveal">
+          <h3><i data-lucide="compass"></i> What you can discover</h3>
+          <p class="muted">Search and filter 195+ countries, browse seven continents, view country statistics on maps, read real Wikimedia galleries, and save favourites for your next trip.</p>
+        </div>
+      </div>
+
+      <div class="grid stats reveal" style="margin-bottom:2.5rem">
+        <div class="stat-card"><div class="si"><i data-lucide="globe-2"></i></div><strong>195+</strong><span>Countries</span></div>
+        <div class="stat-card"><div class="si"><i data-lucide="map"></i></div><strong>7</strong><span>Continents</span></div>
+        <div class="stat-card"><div class="si"><i data-lucide="images"></i></div><strong>1000s</strong><span>Real Photographs</span></div>
+        <div class="stat-card"><div class="si"><i data-lucide="code-2"></i></div><strong>100%</strong><span>Vanilla JS</span></div>
+      </div>
+
+      <div class="panel reveal" style="margin-bottom:2rem">
+        <h3><i data-lucide="layers"></i> Technology used</h3>
+        <div class="chips-wrap" style="margin-top:.8rem">
+          <span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">Vanilla JavaScript (ES6+)</span>
+          <span class="tag">Fetch API</span><span class="tag">REST Countries API</span><span class="tag">Wikimedia Commons API</span>
+          <span class="tag">Leaflet + OpenStreetMap</span><span class="tag">Three.js</span><span class="tag">localStorage</span>
+        </div>
+      </div>
+
+      <div class="cta-band reveal">
+        <h2>Ready to explore?</h2>
+        <p>Browse the world's countries with live data and real photography.</p>
+        <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap">
+          <a class="btn btn-ghost" href="#/explore"><i data-lucide="compass"></i> Explore Countries</a>
+          <a class="btn btn-ghost" href="#/contact"><i data-lucide="mail"></i> Contact Us</a>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   CONTACT + 3D GLOBE
+   ============================================================ */
+function viewContact() {
+  return `
+  <section class="contact-section">
+    <div class="contact-globe-bg" aria-hidden="true">
+      <div id="globeWrap"></div>
+    </div>
+    <div class="contact-globe-fade" aria-hidden="true"></div>
+
+    <div class="container contact-content">
+      <div class="section-head reveal">
+        <span class="pill"><i data-lucide="mail"></i> Contact</span>
+        <h1 style="margin-top:.8rem;font-size:clamp(1.8rem,4vw,2.8rem)">Let's talk</h1>
+        <p class="muted">Questions, feedback or collaboration ideas — we'd love to hear from you.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="panel contact-form-panel">
+          <h3>Send us a message</h3>
+          <form id="contactForm" novalidate>
+            <div class="form-row">
+              <div class="field"><label for="cName">Name</label><input class="input" id="cName" required><div class="err" data-err="cName"></div></div>
+              <div class="field"><label for="cEmail">Email</label><input class="input" id="cEmail" type="email" required><div class="err" data-err="cEmail"></div></div>
+            </div>
+            <div class="field"><label for="cSubject">Subject</label><input class="input" id="cSubject" required><div class="err" data-err="cSubject"></div></div>
+            <div class="field"><label for="cMessage">Message</label><textarea class="input" id="cMessage" required></textarea><div class="err" data-err="cMessage"></div></div>
+            <button class="btn btn-primary" type="submit"><i data-lucide="send"></i> Send message</button>
+          </form>
+        </div>
+
+        <div class="contact-info-col" style="display:grid;gap:.8rem">
+          <div class="info-card"><div class="si"><i data-lucide="mail"></i></div><div><strong>Email</strong><span>hello@worldexplorer.demo</span></div></div>
+          <div class="info-card"><div class="si"><i data-lucide="map-pin"></i></div><div><strong>Location</strong><span>Remote · Worldwide</span></div></div>
+          <div class="info-card"><div class="si"><i data-lucide="clock"></i></div><div><strong>Response time</strong><span>Within 1–2 business days</span></div></div>
+          <div class="info-card"><div class="si"><i data-lucide="message-circle"></i></div><div><strong>Community</strong><span>Join the conversation on social</span></div></div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:3rem">Frequently asked questions</h2>
+      <details class="faq"><summary>Where does the country data come from?</summary><p>Country data is fetched live from the REST Countries API, with a GitHub mirror fallback and local caching.</p></details>
+      <details class="faq"><summary>Are the photos real?</summary><p>Yes — the country gallery uses photographs from Wikimedia Commons, and hero imagery is served from Unsplash.</p></details>
+      <details class="faq"><summary>Is my account stored on a server?</summary><p>No. This is a frontend demo — accounts and favourites are stored in your browser's localStorage only.</p></details>
+      <details class="faq"><summary>Can I use this project commercially?</summary><p>This project is for demonstration and learning. Please check the licence terms of the APIs and image sources.</p></details>
+    </div>
+  </section>`;
+}
+
+function afterContact() {
+  const form = $('#contactForm');
+  on(form, 'submit', e => {
+    e.preventDefault();
+    const fields = {
+      cName:    { el: $('#cName'),    min: 2,  msg: 'Please enter your name' },
+      cEmail:   { el: $('#cEmail'),   email: true, msg: 'Please enter a valid email' },
+      cSubject: { el: $('#cSubject'), min: 2,  msg: 'Please enter a subject' },
+      cMessage: { el: $('#cMessage'), min: 10, msg: 'Please write at least 10 characters' }
+    };
+    let ok = true;
+    Object.entries(fields).forEach(([k, f]) => {
+      const err = document.querySelector(`[data-err="${k}"]`);
+      const v = f.el.value.trim();
+      let msg = '';
+      if (!v) msg = f.msg;
+      else if (f.min && v.length < f.min) msg = f.msg;
+      else if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = f.msg;
+      if (err) err.textContent = msg;
+      if (msg) ok = false;
+    });
+    if (!ok) return;
+    const list = store.get('we_messages', []);
+    list.unshift({
+      id: 'm' + Date.now().toString(36),
+      name: $('#cName').value.trim(),
+      email: $('#cEmail').value.trim(),
+      subject: $('#cSubject').value.trim(),
+      message: $('#cMessage').value.trim(),
+      date: new Date().toISOString()
+    });
+    store.set('we_messages', list);
+    form.reset();
+    toast('Message sent — we will get back to you soon!', 'success');
+  });
+
+  initGlobe();
+}
+
+let globeInited = false;
+function initGlobe() {
+  const wrap = $('#globeWrap');
+  if (!wrap || !window.THREE || globeInited) return;
+  globeInited = true;
+
+  const w = wrap.clientWidth || 800;
+  const h = wrap.clientHeight || 800;
+  if (!w || !h) { globeInited = false; return; }
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+  camera.position.z = 3.2;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.domElement.style.display = 'block';
+  wrap.appendChild(renderer.domElement);
+
+  const earthMaterial = new THREE.ShaderMaterial({
+    uniforms: {
+      lightDir: { value: new THREE.Vector3(-1.0, 1.0, 1.0).normalize() }
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+
+      void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vPosition = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 lightDir;
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+
+      float hash(vec3 p) {
+          p = fract(p * 0.1031);
+          p += dot(p, p.yzx + 33.33);
+          return fract((p.x + p.y) * p.z);
+      }
+
+      float noise(vec3 x) {
+          vec3 p = floor(x);
+          vec3 f = fract(x);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(hash(p + vec3(0,0,0)), hash(p + vec3(1,0,0)), f.x),
+                         mix(hash(p + vec3(0,1,0)), hash(p + vec3(1,1,0)), f.x), f.y),
+                     mix(mix(hash(p + vec3(0,0,1)), hash(p + vec3(1,0,1)), f.x),
+                         mix(hash(p + vec3(0,1,1)), hash(p + vec3(1,1,1)), f.x), f.y), f.z);
+      }
+
+      float fbm(vec3 p) {
+          float value = 0.0;
+          float amplitude = 0.5;
+          float frequency = 1.0;
+          for (int i = 0; i < 6; i++) {
+              value += amplitude * noise(p * frequency);
+              frequency *= 2.0;
+              amplitude *= 0.5;
+          }
+          return value;
+      }
+
+      void main() {
+          vec3 p = vPosition * 2.5;
+
+          float n1 = fbm(p);
+          float n2 = fbm(p + vec3(n1 * 2.0, n1 * 2.0, 0.0));
+          float pattern = fbm(p + vec3(n2 * 3.0, n1 * 3.0, 0.0));
+
+          vec3 col1 = vec3(0.01, 0.02, 0.05);
+          vec3 col2 = vec3(0.05, 0.08, 0.25);
+          vec3 col3 = vec3(0.25, 0.05, 0.45);
+          vec3 col4 = vec3(0.7, 0.1, 0.6);
+          vec3 col5 = vec3(1.0, 0.4, 0.6);
+          vec3 col6 = vec3(1.0, 0.75, 0.6);
+
+          vec3 col = mix(col1, col2, smoothstep(0.0, 0.3, pattern));
+          col = mix(col, col3, smoothstep(0.25, 0.5, pattern));
+          col = mix(col, col4, smoothstep(0.45, 0.7, pattern));
+          col = mix(col, col5, smoothstep(0.65, 0.85, pattern));
+          col = mix(col, col6, smoothstep(0.8, 1.0, pattern));
+
+          vec3 normal = normalize(vNormal);
+          vec3 light = normalize(lightDir);
+          float diff = max(dot(normal, light), 0.0);
+          float shadow = smoothstep(0.0, 0.6, diff);
+
+          vec3 viewDir = vec3(0.0, 0.0, 1.0);
+          float rim = 1.0 - max(dot(normal, viewDir), 0.0);
+          float rimGlow = pow(rim, 4.0) * 0.4;
+
+          vec3 finalColor = col * (shadow * 0.8 + 0.2);
+          finalColor += vec3(0.8, 0.2, 0.5) * rimGlow;
+
+          gl_FragColor = vec4(finalColor, 1.0);
+      }
+    `
+  });
+
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 128), earthMaterial);
+  scene.add(earth);
+
+  let animId;
+  (function animate() {
+    animId = requestAnimationFrame(animate);
+    earth.rotation.y += 0.0022;
+    renderer.render(scene, camera);
+  })();
+
+  const onResize = () => {
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    if (!W || !H) return;
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+    renderer.setSize(W, H);
+  };
+  window.addEventListener('resize', onResize);
+
+  state.cleanups.push(() => {
+    cancelAnimationFrame(animId);
+    window.removeEventListener('resize', onResize);
+    renderer.dispose();
+    if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
+    globeInited = false;
+  });
+}
+
+/* ============================================================
+   LOGIN / REGISTER
+   ============================================================ */
+function viewLogin() {
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card panel glass">
+      <h1>Welcome back</h1>
+      <p class="muted">Log in to your World Explorer account.</p>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="liId">Email or username</label>
+          <input class="input" id="liId" autocomplete="username" required>
+          <div class="err" data-err="liId"></div>
+        </div>
+        <div class="field">
+          <label for="liPw">Password</label>
+          <div class="pw-wrap">
+            <input class="input" id="liPw" type="password" autocomplete="current-password" required>
+            <button type="button" class="toggle-pw" data-pw="liPw" aria-label="Show password"><i data-lucide="eye"></i></button>
+          </div>
+          <div class="err" data-err="liPw"></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:.5rem;font-size:.85rem;margin-bottom:1rem">
+          <input type="checkbox" id="liRemember"> Remember me
+        </label>
+        <button class="btn btn-primary btn-block" type="submit"><i data-lucide="log-in"></i> Log in</button>
+      </form>
+      <div class="divider">or</div>
+      <p class="auth-alt">New here? <a href="#/register">Create an account</a></p>
+      <p class="auth-alt small muted">Forgot password? This is a demo — please register a new account.</p>
+    </div>
+  </div>`;
+}
+
+function afterLogin() {
+  bindPwToggles();
+  on($('#loginForm'), 'submit', async e => {
+    e.preventDefault();
+    const idf = $('#liId').value.trim();
+    const pw = $('#liPw').value;
+    const e1 = document.querySelector('[data-err="liId"]');
+    const e2 = document.querySelector('[data-err="liPw"]');
+    e1.textContent = ''; e2.textContent = '';
+    if (!idf) { e1.textContent = 'Enter your email or username'; return; }
+    if (!pw) { e2.textContent = 'Enter your password'; return; }
+    try {
+      await auth.login(idf, pw);
+      toast('Welcome back!', 'success');
+      renderProfileMenu();
+      updateFavBadge();
+      location.hash = '#/dashboard';
+    } catch (err) { e2.textContent = err.message; }
+  });
+}
+
+function viewRegister() {
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card panel glass">
+      <h1>Create your account</h1>
+      <p class="muted">Join World Explorer — it's free.</p>
+      <form id="registerForm" novalidate>
+        <div class="form-row">
+          <div class="field"><label for="rgName">Full name</label><input class="input" id="rgName" required><div class="err" data-err="rgName"></div></div>
+          <div class="field"><label for="rgUser">Username</label><input class="input" id="rgUser" required><div class="err" data-err="rgUser"></div></div>
+        </div>
+        <div class="field"><label for="rgEmail">Email</label><input class="input" id="rgEmail" type="email" required><div class="err" data-err="rgEmail"></div></div>
+        <div class="form-row">
+          <div class="field"><label for="rgPw">Password</label>
+            <div class="pw-wrap"><input class="input" id="rgPw" type="password" required>
+              <button type="button" class="toggle-pw" data-pw="rgPw" aria-label="Show password"><i data-lucide="eye"></i></button>
+            </div>
+            <div class="err" data-err="rgPw"></div>
+          </div>
+          <div class="field"><label for="rgPw2">Confirm password</label><input class="input" id="rgPw2" type="password" required><div class="err" data-err="rgPw2"></div></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="rgCountry">Country of residence</label><input class="input" id="rgCountry"><div class="err" data-err="rgCountry"></div></div>
+          <div class="field"><label for="rgCity">City</label><input class="input" id="rgCity"><div class="err" data-err="rgCity"></div></div>
+        </div>
+        <div class="field"><label for="rgAvatar">Profile picture (optional URL)</label><input class="input" id="rgAvatar" placeholder="https://…"><div class="err" data-err="rgAvatar"></div></div>
+        <button class="btn btn-primary btn-block" type="submit"><i data-lucide="user-plus"></i> Create account</button>
+      </form>
+      <div class="divider">or</div>
+      <p class="auth-alt">Already have an account? <a href="#/login">Log in</a></p>
+    </div>
+  </div>`;
+}
+
+function afterRegister() {
+  bindPwToggles();
+  on($('#registerForm'), 'submit', async e => {
+    e.preventDefault();
+    const fields = {
+      rgName:    { v: $('#rgName').value.trim(),    min: 2, msg: 'Enter your full name' },
+      rgUser:    { v: $('#rgUser').value.trim(),    min: 3, msg: 'Username needs 3+ characters' },
+      rgEmail:   { v: $('#rgEmail').value.trim(),   email: true, msg: 'Enter a valid email' },
+      rgPw:      { v: $('#rgPw').value,             min: 6, msg: 'Password needs 6+ characters' },
+      rgPw2:     { v: $('#rgPw2').value,            match: $('#rgPw').value, msg: 'Passwords do not match' },
+      rgCountry: { v: $('#rgCountry').value.trim(), optional: true },
+      rgCity:    { v: $('#rgCity').value.trim(),    optional: true },
+      rgAvatar:  { v: $('#rgAvatar').value.trim(),  optional: true }
+    };
+    let ok = true;
+    Object.entries(fields).forEach(([k, f]) => {
+      const err = document.querySelector(`[data-err="${k}"]`);
+      let msg = '';
+      if (!f.optional) {
+        if (!f.v) msg = f.msg;
+        else if (f.min && f.v.length < f.min) msg = f.msg;
+        else if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.v)) msg = f.msg;
+        else if (f.match !== undefined && f.v !== f.match) msg = f.msg;
+      }
+      if (err) err.textContent = msg;
+      if (msg) ok = false;
+    });
+    if (!ok) return;
+    try {
+      await auth.register({
+        name: fields.rgName.v, username: fields.rgUser.v, email: fields.rgEmail.v,
+        password: fields.rgPw.v, country: fields.rgCountry.v,
+        city: fields.rgCity.v, avatar: fields.rgAvatar.v
+      });
+      toast('Account created — welcome!', 'success');
+      renderProfileMenu();
+      updateFavBadge();
+      location.hash = '#/dashboard';
+    } catch (err) {
+      const target = err.message.includes('email') ? 'rgEmail' : 'rgUser';
+      document.querySelector(`[data-err="${target}"]`).textContent = err.message;
+    }
+  });
+}
+
+function bindPwToggles() {
+  $$('.toggle-pw').forEach(btn => on(btn, 'click', () => {
+    const input = document.getElementById(btn.dataset.pw);
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`;
+    icons();
+  }));
+}
+
+/* ============================================================
+   FAVORITES
+   ============================================================ */
+function viewFavorites() {
+  return `
+  <section class="section" style="padding-top:calc(var(--nav-h) + 2.5rem)">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="pill"><i data-lucide="heart"></i> Favorites</span>
+        <h1 style="margin-top:.8rem;font-size:clamp(1.8rem,4vw,2.8rem)">Your saved countries</h1>
+        <p class="muted">Countries you've bookmarked. Saved in your browser.</p>
+      </div>
+      <div class="toolbar">
+        <div class="field search-wrap">
+          <i data-lucide="search"></i>
+          <input class="input" id="favSearch" placeholder="Search your favorites…">
+        </div>
+        <div class="field" style="grid-column:span 3;display:flex;justify-content:flex-end;align-items:center;gap:.6rem">
+          <span class="muted small" id="favCount"></span>
+          <a class="btn btn-ghost btn-sm" href="#/explore"><i data-lucide="plus"></i> Add more</a>
+        </div>
+      </div>
+      <div id="favGrid"></div>
+    </div>
+  </section>`;
+}
+
+async function afterFavorites() {
+  try { await loadCountries(); } catch {}
+  const grid = $('#favGrid');
+  const search = $('#favSearch');
+  const countEl = $('#favCount');
+
+  function render() {
+    const q = (search.value || '').toLowerCase();
+    const all = favorites.all();
+    const list = all.map(c => state.byCode[c]).filter(Boolean)
+      .filter(c => !q || c.name.toLowerCase().includes(q) || c.capital.toLowerCase().includes(q));
+    countEl.textContent = `${all.length} saved`;
+    if (!list.length) {
+      grid.innerHTML = all.length
+        ? emptyState('No matches', 'No saved countries match your search.')
+        : emptyState('No favorites yet', 'Tap the heart on any country to save it here.',
+            `<a class="btn btn-primary btn-sm" href="#/explore">Browse countries</a>`);
+      icons(); return;
+    }
+    grid.innerHTML = `<div class="grid countries">${list.map((c, i) => countryCard(c, i)).join('')}</div>`;
+    bindFavButtons();
+    icons();
+    observeReveals();
+  }
+
+  render();
+  let t;
+  on(search, 'input', () => { clearTimeout(t); t = setTimeout(render, 150); });
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function viewDashboard() {
+  const u = auth.current();
+  if (!u) return '';
+  const favs = favorites.all();
+  const recents = recent.all().map(c => state.byCode[c]).filter(Boolean);
+  const initials = (u.name || 'W').split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
+
+  return `
+  <section class="section" style="padding-top:calc(var(--nav-h) + 2.5rem)">
+    <div class="container">
+      <div class="dash-head reveal">
+        ${u.avatar ? `<img class="avatar avatar-lg" src="${esc(u.avatar)}" alt="">`
+                   : `<span class="avatar avatar-lg">${esc(initials)}</span>`}
+        <div style="flex:1;min-width:220px">
+          <h1>Welcome back, ${esc(u.name.split(' ')[0])}!</h1>
+          <p>${esc(u.city || '')}${u.city && u.country ? ', ' : ''}${esc(u.country || 'Explorer at large')}</p>
+        </div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+          <a class="btn btn-ghost" href="#/profile"><i data-lucide="pencil"></i> Edit Profile</a>
+          <button class="btn btn-ghost" id="logoutBtn"><i data-lucide="log-out"></i> Logout</button>
+        </div>
+      </div>
+
+      <div class="grid stats" style="margin:2rem 0">
+        <div class="stat-card reveal"><div class="si"><i data-lucide="heart"></i></div><strong>${favs.length}</strong><span>Favorite Countries</span></div>
+        <div class="stat-card reveal"><div class="si"><i data-lucide="eye"></i></div><strong>${recents.length}</strong><span>Recently Viewed</span></div>
+        <div class="stat-card reveal"><div class="si"><i data-lucide="map-pin"></i></div><strong>${store.get('we_saved_dest', []).length}</strong><span>Saved Destinations</span></div>
+        <div class="stat-card reveal"><div class="si"><i data-lucide="globe-2"></i></div><strong>${state.countries.length || 195}</strong><span>Countries Available</span></div>
+      </div>
+
+      <div class="panel reveal" style="margin-bottom:1.6rem">
+        <div class="panel-head">
+          <h3><i data-lucide="heart"></i> Your favorite countries</h3>
+          <a class="btn btn-ghost btn-sm" href="#/favorites">View all <i data-lucide="arrow-right"></i></a>
+        </div>
+        ${favs.length
+          ? `<div class="chips-wrap">${favs.slice(0, 12).map(c => {
+              const ct = state.byCode[c];
+              return ct ? `<a class="chip" href="#/country/${c}">${ct.emoji} ${esc(ct.name)}</a>` : '';
+            }).join('')}</div>`
+          : `<p class="muted">You haven't saved any countries yet. <a href="#/explore" style="color:var(--pink)">Browse countries →</a></p>`}
+      </div>
+
+      <div class="panel reveal">
+        <div class="panel-head"><h3><i data-lucide="history"></i> Recently viewed</h3></div>
+        ${recents.length
+          ? `<div class="grid countries">${recents.slice(0, 4).map((c, i) => countryCard(c, i)).join('')}</div>`
+          : `<p class="muted">No countries viewed yet.</p>`}
+      </div>
+    </div>
+  </section>`;
+}
+
+function afterDashboard() {
+  bindFavButtons();
+  icons();
+  observeReveals();
+  on($('#logoutBtn'), 'click', () => {
+    auth.logout();
+    renderProfileMenu();
+    updateFavBadge();
+    toast('Logged out', 'info');
+    location.hash = '#/';
+  });
+}
+
+/* ============================================================
+   PROFILE
+   ============================================================ */
+function viewProfile() {
+  const u = auth.current();
+  if (!u) return '';
+  const initials = (u.name || 'W').split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
+  return `
+  <section class="section" style="padding-top:calc(var(--nav-h) + 2.5rem)">
+    <div class="container" style="max-width:760px">
+      <div class="section-head">
+        <span class="pill"><i data-lucide="user"></i> My Profile</span>
+        <h1 style="margin-top:.8rem;font-size:clamp(1.6rem,3vw,2.2rem)">Edit your profile</h1>
+      </div>
+      <form class="panel" id="profileForm" novalidate>
+        <div class="avatar-pick" style="margin-bottom:1.4rem">
+          ${u.avatar ? `<img class="avatar avatar-lg" src="${esc(u.avatar)}" alt="">`
+                     : `<span class="avatar avatar-lg">${esc(initials)}</span>`}
+          <div style="flex:1">
+            <label class="small muted" style="display:block;margin-bottom:.35rem">Profile picture URL</label>
+            <input class="input" id="pfAvatar" value="${esc(u.avatar || '')}" placeholder="https://…">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Full name</label><input class="input" id="pfName" value="${esc(u.name)}"></div>
+          <div class="field"><label>Username</label><input class="input" id="pfUser" value="${esc(u.username)}"></div>
+        </div>
+        <div class="field"><label>Email</label><input class="input" id="pfEmail" type="email" value="${esc(u.email)}"></div>
+        <div class="form-row">
+          <div class="field"><label>Country</label><input class="input" id="pfCountry" value="${esc(u.country || '')}"></div>
+          <div class="field"><label>City</label><input class="input" id="pfCity" value="${esc(u.city || '')}"></div>
+        </div>
+        <div class="field"><label>Bio</label><textarea class="input" id="pfBio" rows="3">${esc(u.bio || '')}</textarea></div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+          <button class="btn btn-primary" type="submit"><i data-lucide="save"></i> Save changes</button>
+          <a class="btn btn-ghost" href="#/dashboard">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>`;
+}
+
+function afterProfile() {
+  on($('#profileForm'), 'submit', e => {
+    e.preventDefault();
+    auth.update({
+      name: $('#pfName').value.trim() || 'Explorer',
+      username: $('#pfUser').value.trim(),
+      email: $('#pfEmail').value.trim(),
+      country: $('#pfCountry').value.trim(),
+      city: $('#pfCity').value.trim(),
+      bio: $('#pfBio').value.trim(),
+      avatar: $('#pfAvatar').value.trim()
+    });
+    renderProfileMenu();
+    toast('Profile updated', 'success');
+    location.hash = '#/dashboard';
+  });
+}
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+function viewAdmin() {
+  const users = auth.users();
+  const favs = users.reduce((n, u) => n + (store.get('we_fav_' + u.id, []).length), 0)
+             + store.get('we_fav_guest', []).length;
+  const messages = store.get('we_messages', []);
+
+  return `
+  <section class="section" style="padding-top:calc(var(--nav-h) + 2.5rem)">
+    <div class="container">
+      <div class="section-head">
+        <span class="pill"><i data-lucide="shield"></i> Admin Demo</span>
+        <h1 style="margin-top:.8rem;font-size:clamp(1.7rem,3.2vw,2.4rem)">Admin Panel</h1>
+        <p class="muted">Frontend demonstration only — data stored locally in your browser.</p>
+      </div>
+
+      <div class="grid stats" style="margin-bottom:1.8rem">
+        <div class="stat-card"><div class="si"><i data-lucide="globe-2"></i></div><strong>${state.countries.length || 195}</strong><span>Total Countries</span></div>
+        <div class="stat-card"><div class="si"><i data-lucide="users"></i></div><strong>${users.length}</strong><span>Registered Users</span></div>
+        <div class="stat-card"><div class="si"><i data-lucide="heart"></i></div><strong>${favs}</strong><span>Saved Favorites</span></div>
+        <div class="stat-card"><div class="si"><i data-lucide="mail"></i></div><strong>${messages.length}</strong><span>Contact Messages</span></div>
+      </div>
+
+      <div class="panel" style="margin-bottom:1.6rem">
+        <div class="panel-head"><h3><i data-lucide="users"></i> Users</h3></div>
+        ${users.length ? `<div class="table-wrap"><table class="table">
+          <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Location</th><th>Joined</th></tr></thead>
+          <tbody>${users.map(u => `<tr>
+            <td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${esc(u.email)}</td>
+            <td>${esc((u.city || '') + (u.city && u.country ? ', ' : '') + (u.country || '') || '—')}</td>
+            <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : `<p class="muted">No registered users yet.</p>`}
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3><i data-lucide="mail"></i> Contact messages</h3></div>
+        ${messages.length ? `<div class="table-wrap"><table class="table">
+          <thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Received</th></tr></thead>
+          <tbody>${messages.map(m => `<tr>
+            <td>${esc(m.name)}</td><td>${esc(m.email)}</td><td>${esc(m.subject)}</td>
+            <td>${new Date(m.date).toLocaleString()}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : `<p class="muted">No messages yet.</p>`}
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   404
+   ============================================================ */
+function view404() {
+  return `
+  <section class="section" style="padding-top:calc(var(--nav-h) + 3rem);min-height:70vh;display:grid;place-items:center">
+    <div class="container center">
+      <div class="empty" style="max-width:600px;margin:auto">
+        <i data-lucide="map-pin-off"></i>
+        <h1>404 — Off the map</h1>
+        <p class="muted">The page you're looking for doesn't exist. Let's get you back on track.</p>
+        <a class="btn btn-primary" href="#/">Go home</a>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+function cleanupRoute() {
+  state.cleanups.forEach(fn => { try { fn(); } catch {} });
+  state.cleanups = [];
+}
+
+function setActiveNav(name) {
+  $$('.nav-links a').forEach(a => a.classList.toggle('active', a.dataset.nav === name));
+}
+
+async function router() {
+  cleanupRoute();
+  const hash = location.hash.replace(/^#/, '') || '/';
+  const [path, qs] = hash.split('?');
+  const q = new URLSearchParams(qs || '');
+  const seg = path.split('/').filter(Boolean);
+  const app = $('#app');
+  if (!app) return;
+
+  window.scrollTo({ top: 0, behavior: 'auto' });
+
+  try {
+    if (seg.length === 0) {
+      app.innerHTML = viewHome(); setActiveNav('home'); icons(); observeReveals();
+      await afterHome();
+    } else if (seg[0] === 'explore') {
+      app.innerHTML = viewExplore(); setActiveNav('explore'); icons(); observeReveals();
+      await afterExplore(q);
+    } else if (seg[0] === 'country' && seg[1]) {
+      const code = seg[1].toUpperCase();
+      if (!state.loaded) { try { await loadCountries(); } catch {} }
+      app.innerHTML = viewCountry(code); setActiveNav('explore'); icons(); observeReveals();
+      bindFavButtons();
+      await afterCountry(code);
+    } else if (seg[0] === 'regions') {
+      app.innerHTML = viewRegions(); setActiveNav('regions'); icons(); observeReveals();
+      await afterRegions();
+    } else if (seg[0] === 'destinations') {
+      app.innerHTML = viewDestinations(); setActiveNav('destinations'); icons(); observeReveals();
+      afterDestinations();
+    } else if (seg[0] === 'about') {
+      app.innerHTML = viewAbout(); setActiveNav('about'); icons(); observeReveals();
+    } else if (seg[0] === 'contact') {
+      app.innerHTML = viewContact(); setActiveNav('contact'); icons(); observeReveals();
+      afterContact();
+    } else if (seg[0] === 'login') {
+      app.innerHTML = viewLogin(); setActiveNav(''); icons(); afterLogin();
+    } else if (seg[0] === 'register') {
+      app.innerHTML = viewRegister(); setActiveNav(''); icons(); afterRegister();
+    } else if (seg[0] === 'favorites') {
+      app.innerHTML = viewFavorites(); setActiveNav(''); icons(); observeReveals();
+      await afterFavorites();
+    } else if (seg[0] === 'dashboard') {
+      if (!auth.current()) { location.hash = '#/login'; return; }
+      if (!state.loaded) { try { await loadCountries(); } catch {} }
+      app.innerHTML = viewDashboard(); setActiveNav(''); icons(); observeReveals();
+      await afterDashboard();
+    } else if (seg[0] === 'profile') {
+      if (!auth.current()) { location.hash = '#/login'; return; }
+      app.innerHTML = viewProfile(); setActiveNav(''); icons(); afterProfile();
+    } else if (seg[0] === 'admin') {
+      if (!state.loaded) { try { await loadCountries(); } catch {} }
+      app.innerHTML = viewAdmin(); setActiveNav(''); icons(); observeReveals();
+    } else {
+      app.innerHTML = view404(); setActiveNav(''); icons();
+    }
+  } catch (err) {
+    console.error(err);
+    app.innerHTML = view404(); icons();
+  }
+
+  bindFavButtons();
+  updateFavBadge();
+  icons();
+  observeReveals();
+}
+
+/* ============================================================
+   FAVORITES BINDING
+   ============================================================ */
+function bindFavButtons() {
+  $$('[data-fav]').forEach(btn => {
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    on(btn, 'click', e => {
+      e.preventDefault();
+      const code = btn.dataset.fav;
+      const added = favorites.toggle(code);
+      $$(`[data-fav="${code}"]`).forEach(b => {
+        b.classList.toggle('active', added);
+        b.setAttribute('aria-pressed', added);
+        if (b.classList.contains('fav-btn')) {
+          b.setAttribute('aria-label', (added ? 'Remove from' : 'Add to') + ' favorites');
+        } else {
+          b.innerHTML = `<i data-lucide="heart"></i> ${added ? 'Remove Favorite' : 'Add to Favorites'}`;
+        }
+      });
+      icons();
+      toast(added ? 'Added to favorites' : 'Removed from favorites', added ? 'success' : 'info');
+    });
+  });
+}
+
+/* ============================================================
+   PROFILE MENU
+   ============================================================ */
+function renderProfileMenu() {
+  const u = auth.current();
+  const menu = $('#profileMenu');
+  if (!menu) return;
+  const nameEl = $('#navName');
+  const avEl = $('#navAvatar');
+
+  if (u) {
+    const initials = (u.name || 'W').split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase();
+    if (nameEl) nameEl.textContent = u.name.split(' ')[0];
+    if (avEl) {
+      if (u.avatar) avEl.outerHTML = `<img class="avatar avatar-sm" id="navAvatar" src="${esc(u.avatar)}" alt="">`;
+      else avEl.textContent = initials;
+    }
+    menu.innerHTML = `
+      <div class="dd-head"><strong>${esc(u.name)}</strong><span>${esc(u.email)}</span></div>
+      <a href="#/profile"><i data-lucide="user"></i> My Profile</a>
+      <a href="#/dashboard"><i data-lucide="layout-dashboard"></i> My Dashboard</a>
+      <a href="#/favorites"><i data-lucide="heart"></i> Saved Countries</a>
+      <a href="#/profile"><i data-lucide="settings"></i> Settings</a>
+      <button class="danger" id="ddLogout"><i data-lucide="log-out"></i> Logout</button>`;
+    icons();
+    on($('#ddLogout'), 'click', () => {
+      auth.logout(); renderProfileMenu(); updateFavBadge();
+      toast('Logged out', 'info'); location.hash = '#/';
+    });
+  } else {
+    if (nameEl) nameEl.textContent = 'Account';
+    if (avEl) avEl.textContent = 'W';
+    menu.innerHTML = `
+      <div class="dd-head"><strong>Guest</strong><span>Sign in to save favorites</span></div>
+      <a href="#/login"><i data-lucide="log-in"></i> Log in</a>
+      <a href="#/register"><i data-lucide="user-plus"></i> Create account</a>
+      <a href="#/favorites"><i data-lucide="heart"></i> Favorites</a>`;
+    icons();
+  }
+}
+
+/* ============================================================
+   THEME
+   ============================================================ */
+function initTheme() {
+  const saved = store.get('we_theme', null);
+  const initial = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  document.documentElement.dataset.theme = initial;
+  updateThemeIcon();
+}
+function updateThemeIcon() {
+  const btn = $('#themeToggle');
+  if (!btn) return;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  btn.innerHTML = `<i data-lucide="${dark ? 'sun' : 'moon'}"></i>`;
+  icons();
+}
+
+/* ============================================================
+   REVEAL
+   ============================================================ */
+let revealObserver;
+function observeReveals() {
+  if (!('IntersectionObserver' in window)) { $$('.reveal').forEach(el => el.classList.add('in')); return; }
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealObserver.unobserve(e.target); } });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  }
+  $$('.reveal:not(.in)').forEach(el => revealObserver.observe(el));
+}
+
+/* ============================================================
+   LIGHTBOX
+   ============================================================ */
+function openLightbox(i) {
+  const gal = state.gallery; if (!gal.length) return;
+  state.galleryIndex = Math.max(0, Math.min(i, gal.length - 1));
+  const item = gal[state.galleryIndex];
+  $('#lbImg').src = item.url;
+  $('#lbImg').alt = item.caption;
+  $('#lbCaption').textContent = item.caption || '';
+  $('#lightbox').hidden = false;
+  document.body.style.overflow = 'hidden';
+  icons();
+}
+function closeLightbox() {
+  $('#lightbox').hidden = true;
+  document.body.style.overflow = '';
+}
+function navLightbox(dir) {
+  const gal = state.gallery; if (!gal.length) return;
+  state.galleryIndex = (state.galleryIndex + dir + gal.length) % gal.length;
+  const item = gal[state.galleryIndex];
+  $('#lbImg').src = item.url;
+  $('#lbImg').alt = item.caption;
+  $('#lbCaption').textContent = item.caption || '';
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+function boot() {
+  initTheme();
+  renderProfileMenu();
+  updateFavBadge();
+
+  const nav = $('#navbar');
+  const onScroll = () => {
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 30);
+    const bt = $('#backTop');
+    if (bt) bt.classList.toggle('show', window.scrollY > 500);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  on($('#themeToggle'), 'click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    store.set('we_theme', next);
+    updateThemeIcon();
+  });
+
+  const hamburger = $('#hamburger');
+  const navLinks = $('#navLinks');
+  on(hamburger, 'click', () => {
+    const open = navLinks.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open);
+    hamburger.innerHTML = `<i data-lucide="${open ? 'x' : 'menu'}"></i>`;
+    icons();
+  });
+  $$('#navLinks a').forEach(a => on(a, 'click', () => {
+    navLinks.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', false);
+    hamburger.innerHTML = `<i data-lucide="menu"></i>`;
+    icons();
+  }));
+
+  const prof = $('#profile');
+  const profBtn = $('#profileBtn');
+  on(profBtn, 'click', e => {
+    e.stopPropagation();
+    const open = prof.classList.toggle('open');
+    profBtn.setAttribute('aria-expanded', open);
+  });
+  document.addEventListener('click', e => {
+    if (prof && !prof.contains(e.target)) {
+      prof.classList.remove('open');
+      profBtn.setAttribute('aria-expanded', false);
+    }
+  });
+
+  on($('#backTop'), 'click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  on($('#lbClose'), 'click', closeLightbox);
+  on($('#lbPrev'), 'click', () => navLightbox(-1));
+  on($('#lbNext'), 'click', () => navLightbox(1));
+  on($('#lightbox'), 'click', e => { if (e.target.id === 'lightbox') closeLightbox(); });
+  document.addEventListener('keydown', e => {
+    const lb = $('#lightbox');
+    if (!lb || lb.hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowRight') navLightbox(1);
+    if (e.key === 'ArrowLeft') navLightbox(-1);
+  });
+
+  on($('#newsletterForm'), 'submit', e => {
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    const note = $('#newsletterNote');
+    if (!input.value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
+      note.textContent = 'Please enter a valid email.';
+      note.style.color = '#ff6b81';
+      return;
+    }
+    note.textContent = 'Thanks — you are subscribed!';
+    note.style.color = '#31d0aa';
+    input.value = '';
+  });
+
+  const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
+
+  window.addEventListener('hashchange', router);
+
+  const preloader = $('#preloader');
+  Promise.resolve()
+    .then(router)
+    .finally(() => setTimeout(() => preloader && preloader.classList.add('hide'), 500));
+
+  icons();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+</script>
+
+</body>
+</html>
